@@ -398,3 +398,6 @@ body[data-accent="amber"]{--green:#8b641b;--green2:#bd8c2c}
  .mobile-drawer .language-menu{inset-inline-start:0;inset-inline-end:auto}
 }
 @media(max-width:420px){.brand small{display:none}.brand-mark{width:39px;height:39px}.color-swatch{width:34px;flex-basis:34px}}
+
+@media(max-width:850px){.mobile-menu-toggle{order:1}.brand{order:2}}
+body .page-heading h1,body .section h2,body .recipe-info h3,body .detail-title h1,body .content-panel h2,body .settings-card h2,body .setting-row b,body .field-label{color:var(--user-main-text,var(--green))}
