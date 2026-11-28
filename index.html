@@ -3,19 +3,23 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102f29"><meta name="description" content="مساعد الطعام الذكي — وصفات ومطبخك ومساعدك اليومي.">
-<link rel="manifest" href="/smart-food-assistant/manifest.webmanifest?v=4"><link rel="stylesheet" href="/smart-food-assistant/styles.css?v=7">
+<link rel="manifest" href="/smart-food-assistant/manifest.webmanifest?v=4"><link rel="stylesheet" href="/smart-food-assistant/styles.css?v=8">
 <title>مساعد الطعام الذكي</title>
 </head>
 <body>
 <header class="topbar">
  <a class="brand" href="#home"><span class="brand-mark">🍲</span><span>مساعد الطعام الذكي<small>خطط وجباتك… واطبخ بثقة</small></span></a>
- <nav class="nav" aria-label="التنقل الرئيسي">
-  <a href="#home" data-view="home">الرئيسية</a><a href="#recipes" data-view="recipes">الوصفات</a><a href="#kitchen" data-view="kitchen">ماذا في مطبخي؟</a>
-  <button class="nav-favorites heart-only" id="open-favorites" aria-label="فتح المفضلة" title="المفضلة">♡ <b id="fav-count">0</b></button>
-  <a href="#planner" data-view="planner">مخطط الوجبات</a><a href="#notes" data-view="notes">ملاحظاتي</a>
- </nav>
- <a class="settings-shortcut" href="#settings" data-view="settings" aria-label="الإعدادات"><span>⚙</span><b>الإعدادات</b></a>
- <div class="top-controls"><div class="language-control"><button id="language-toggle" class="top-icon-btn" type="button" aria-label="اختيار اللغة" aria-expanded="false"><span class="control-glyph">文</span><b id="language-current">عربي</b><span class="control-chevron">⌄</span></button><div id="language-menu" class="language-menu" hidden><button type="button" data-language="ar">🇪🇬 <span>العربية</span></button><button type="button" data-language="en">🇬🇧 <span>English</span></button></div></div><button id="global-voice" class="top-icon-btn voice-top-btn" type="button" aria-label="التحكم الصوتي"><span class="mic-glyph">🎙</span><b id="global-voice-label">تحدث</b></button></div>
+ <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="فتح القائمة" aria-expanded="false"><span></span><span></span><span></span></button>
+ <div class="mobile-drawer" id="mobile-drawer">
+  <nav class="nav" aria-label="التنقل الرئيسي">
+   <a href="#home" data-view="home">الرئيسية</a><a href="#recipes" data-view="recipes">الوصفات</a><a href="#kitchen" data-view="kitchen">ماذا في مطبخي؟</a><a href="#planner" data-view="planner">مخطط الوجبات</a><a href="#notes" data-view="notes">ملاحظاتي</a>
+  </nav>
+  <div class="header-actions">
+   <button class="nav-favorites heart-only" id="open-favorites" aria-label="فتح المفضلة" title="المفضلة">♡ <b id="fav-count">0</b></button>
+   <a class="settings-shortcut" href="#settings" data-view="settings" aria-label="الإعدادات"><span>⚙</span><b>الإعدادات</b></a>
+   <div class="top-controls"><div class="language-control"><button id="language-toggle" class="top-icon-btn" type="button" aria-label="اختيار اللغة" aria-expanded="false"><span class="control-glyph">文</span><b id="language-current">عربي</b><span class="control-chevron">⌄</span></button><div id="language-menu" class="language-menu" hidden><button type="button" data-language="ar">🇪🇬 <span>العربية</span></button><button type="button" data-language="en">🇬🇧 <span>English</span></button></div></div><button id="global-voice" class="top-icon-btn voice-top-btn" type="button" aria-label="التحكم الصوتي"><span class="mic-glyph">🎙</span><b id="global-voice-label">تحدث</b></button></div>
+  </div>
+ </div>
 </header>
 <main id="app-main">
 <section class="view active" id="view-home">
@@ -60,8 +64,13 @@
 <section class="view" id="view-settings">
 <div class="settings-heading"><div><span class="eyebrow">PERSONALIZE YOUR EXPERIENCE</span><h1>خلّي التطبيق على ذوقك</h1><p>كل تفصيلة تقدر تتحكم فيها علشان تجربتك تبقى أسهل وأجمل.</p></div><span class="settings-orb">⚙</span></div>
 <div class="settings-grid">
-<section class="settings-card"><h2>🎨 المظهر والتصميم</h2>
-<label class="setting-row"><span><b>الوضع الداكن</b><small>لوحة داكنة جديدة بدرجات أخضر فحمي</small></span><input type="checkbox" id="dark-mode"></label><label class="setting-row"><span><b>لون التطبيق</b><small>اختر اللون الأساسي الذي يظهر في الأزرار والعناصر</small></span><select id="accent-palette"><option value="forest">أخضر الغابة</option><option value="ocean">أزرق المحيط</option><option value="plum">موف هادئ</option><option value="terracotta">طوبي دافئ</option><option value="teal">تركواز</option><option value="rose">وردي</option><option value="amber">ذهبي</option></select></label>
+<section class="settings-card"><h2>🎨 المظهر والألوان</h2>
+<label class="setting-row"><span><b>الوضع الداكن</b><small>تشغيل أو إيقاف الوضع الداكن المستقل</small></span><input type="checkbox" id="dark-mode"></label>
+<div class="palette-setting"><div><b>خلفية التطبيق بالكامل</b><small>اختار لون الخلفية الذي يظهر في كل صفحات التطبيق</small></div><div class="color-swatches" id="background-swatches" role="group" aria-label="ألوان خلفية التطبيق">
+<button type="button" class="color-swatch" data-color-type="background" data-color="#ffffff" style="--swatch:#ffffff" aria-label="أبيض"></button><button type="button" class="color-swatch" data-color-type="background" data-color="#f4f0e8" style="--swatch:#f4f0e8" aria-label="بيج فاتح"></button><button type="button" class="color-swatch" data-color-type="background" data-color="#e8f1f4" style="--swatch:#e8f1f4" aria-label="أزرق ثلجي"></button><button type="button" class="color-swatch" data-color-type="background" data-color="#eee8f5" style="--swatch:#eee8f5" aria-label="لافندر"></button><button type="button" class="color-swatch" data-color-type="background" data-color="#e8f0e9" style="--swatch:#e8f0e9" aria-label="أخضر فاتح"></button><button type="button" class="color-swatch" data-color-type="background" data-color="#17243b" style="--swatch:#17243b" aria-label="كحلي"></button><button type="button" class="color-swatch" data-color-type="background" data-color="#202b3c" style="--swatch:#202b3c" aria-label="أزرق داكن"></button><button type="button" class="color-swatch" data-color-type="background" data-color="#28352f" style="--swatch:#28352f" aria-label="أخضر داكن"></button></div></div>
+<div class="palette-setting"><div><b>لون النص الأساسي</b><small>اختار لون النصوص الرئيسية في التطبيق</small></div><div class="color-swatches" id="text-swatches" role="group" aria-label="ألوان النص">
+<button type="button" class="color-swatch" data-color-type="text" data-color="#202b26" style="--swatch:#202b26" aria-label="فحمي"></button><button type="button" class="color-swatch" data-color-type="text" data-color="#17243b" style="--swatch:#17243b" aria-label="كحلي"></button><button type="button" class="color-swatch" data-color-type="text" data-color="#244b78" style="--swatch:#244b78" aria-label="أزرق"></button><button type="button" class="color-swatch" data-color-type="text" data-color="#245c45" style="--swatch:#245c45" aria-label="أخضر"></button><button type="button" class="color-swatch" data-color-type="text" data-color="#67427d" style="--swatch:#67427d" aria-label="موف"></button><button type="button" class="color-swatch" data-color-type="text" data-color="#8b493e" style="--swatch:#8b493e" aria-label="طوبي"></button><button type="button" class="color-swatch" data-color-type="text" data-color="#9b6a18" style="--swatch:#9b6a18" aria-label="ذهبي"></button><button type="button" class="color-swatch" data-color-type="text" data-color="#f4f5f7" style="--swatch:#f4f5f7" aria-label="أبيض"></button></div></div>
+<label class="setting-row"><span><b>لون العناصر والأزرار</b><small>اللون المميز للأزرار والعناصر التفاعلية</small></span><select id="accent-palette"><option value="forest">أخضر الغابة</option><option value="ocean">أزرق المحيط</option><option value="plum">موف هادئ</option><option value="terracotta">طوبي دافئ</option><option value="teal">تركواز</option><option value="rose">وردي</option><option value="amber">ذهبي</option></select></label>
 <label class="setting-row"><span><b>تقليل الحركة</b><small>إيقاف الحركات والانتقالات الزائدة</small></span><input type="checkbox" id="reduce-motion"></label>
 <label class="setting-row"><span><b>حجم الخط</b><small>تكبير النصوص</small></span><select id="font-size"><option value="normal">عادي</option><option value="large">كبير</option><option value="larger">أكبر</option></select></label></section>
 <section class="settings-card"><h2>🔊 الصوت واللغة</h2>
@@ -85,6 +94,6 @@
 <form id="assistant-form" class="assistant-compose"><input id="assistant-input" placeholder="مثلاً: أطبخ إيه بالمكونات دي؟" autocomplete="off"><button type="button" id="voice-input" class="icon-btn" aria-label="تسجيل صوتي">🎙️</button><button class="primary-btn" type="submit">إرسال</button></form>
 <p class="assistant-note">المساعد الحالي يقترح من مكتبة الوصفات المحلية.</p></section></aside>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="/smart-food-assistant/app.js?v=7" defer></script>
-<script>if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/smart-food-assistant/sw.js?v=7').catch(()=>{}));</script>
+<script src="/smart-food-assistant/app.js?v=8" defer></script>
+<script>if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/smart-food-assistant/sw.js?v=8').catch(()=>{}));</script>
 </body></html>
