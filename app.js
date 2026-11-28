@@ -7,6 +7,36 @@ const recipes=[
 {id:6,name:"شوربة عدس",category:"شوربات",emoji:"🍲",time:35,level:"سهل",desc:"شوربة دافئة ومشبعة بمكونات بسيطة.",ingredients:["عدس","جزر","بصل","ثوم","كمون","ماء","ملح"],steps:["اغسل العدس الأصفر جيدًا في مصفاة حتى يصبح ماء الغسل أوضح، وتخلّص من أي شوائب.","قشّر الجزر والبصل والثوم، وقطّعها قطعًا متوسطة؛ لا يشترط أن تكون متساوية تمامًا لأنها ستُخلط لاحقًا.","ضع العدس والخضروات في حلة، وأضف الماء حتى يغطي المكونات جيدًا مع ترك مساحة أعلى الحلة.","اترك الخليط حتى يغلي، ثم خفّف النار وغطِّ الحلة جزئيًا واتركه نحو 20 دقيقة أو حتى يطرى العدس والجزر تمامًا.","اترك الشوربة تهدأ قليلًا، ثم اخلطها بالخلاط اليدوي حتى يصبح قوامها ناعمًا. أضف ماءً ساخنًا تدريجيًا إذا كانت كثيفة.","أعد الشوربة إلى نار هادئة، وأضف الكمون والملح واضبط الطعم. قلّب دقيقة أو دقيقتين ثم قدّمها ساخنة."]}
 ,{id:7,name:"الكشري المصري",category:"غداء",emoji:"🍛",time:65,servings:4,level:"متوسط",desc:"كشري مصري بالأرز والمكرونة والشعرية والحمص والعدس مع الصلصة والدقة والبصل المقرمش.",ingredients:["أرز","مكرونة","شعرية","حمص مسلوق","عدس بني","بصل","طماطم","ثوم","خل","زيت","كمون","كزبرة جافة","ملح","شطة"],steps:["اغسل العدس البني واسلقه في ماء حتى يطرى مع احتفاظه بشكله، ثم صفّه واحتفظ بقليل من ماء السلق.","اغسل الأرز جيدًا. حمّر نصف كمية الشعرية في قليل من الزيت حتى تصبح ذهبية، ثم أضف الأرز وقلّب دقيقة. أضف الماء الساخن والملح واطهه على نار هادئة حتى ينضج.","اسلق المكرونة في ماء مغلي مملح حسب تعليمات العبوة، ثم صفّها وقلّبها بقطرات زيت حتى لا تلتصق.","قطّع البصل شرائح رفيعة وحمّره في زيت متوسط السخونة على دفعات حتى يصبح ذهبيًا ومقرمشًا، ثم ارفعه على ورق مطبخ.","لتحضير الصلصة: افرم الطماطم. سخّن ملعقة زيت وأضف الثوم المفروم، ثم الطماطم والملح والكمون والشطة. اتركها 12 إلى 15 دقيقة حتى تتسبك.","لتحضير الدقة: اخلط الثوم المهروس مع الخل والكمون والكزبرة الجافة ورشة ملح ونصف كوب ماء. سخّنها دقيقة حتى تفوح رائحتها.","سخّن الحمص المسلوق. إذا كان الحمص جافًا، يجب نقعه وسلقه حتى يطرى تمامًا قبل الاستخدام.","للتقديم، ضع طبقة أرز بالشعرية، ثم العدس، ثم المكرونة والحمص. أضف الصلصة والدقة حسب الرغبة، وزيّن بالبصل المقرمش."]}
 ];
+
+/* Curated category and discovery metadata. Categories are stable keys so language changes never break filtering. */
+const categoryCatalog=[
+ {key:"main",ar:"أكلات رئيسية",en:"Main dishes",icon:"🍽️",descAr:"أطباق مشبعة للغداء والعشاء",descEn:"Hearty lunch and dinner dishes"},
+ {key:"seafood",ar:"مأكولات بحرية",en:"Seafood",icon:"🐟",descAr:"أسماك وروبيان ووصفات البحر",descEn:"Fish, shrimp and seafood recipes"},
+ {key:"chicken-meat",ar:"دجاج ولحوم",en:"Chicken & meat",icon:"🍗",descAr:"وصفات الدجاج واللحوم",descEn:"Chicken and meat recipes"},
+ {key:"grills",ar:"مشويات",en:"Grills",icon:"🔥",descAr:"أفكار المشويات والتتبيلات",descEn:"Grilled dishes and marinades"},
+ {key:"soups",ar:"شوربات",en:"Soups",icon:"🍲",descAr:"شوربات دافئة وخفيفة",descEn:"Warm and light soups"},
+ {key:"salads",ar:"سلطات ومقبلات",en:"Salads & appetizers",icon:"🥗",descAr:"سلطات ومقبلات لكل الوجبات",descEn:"Salads and starters for every meal"},
+ {key:"sandwiches",ar:"سندوتشات",en:"Sandwiches",icon:"🥪",descAr:"سندوتشات سهلة وسريعة",descEn:"Easy and quick sandwiches"},
+ {key:"breakfast",ar:"فطور",en:"Breakfast",icon:"🍳",descAr:"أفكار لبداية يوم لذيذة",descEn:"Tasty ideas to start the day"},
+ {key:"rice-pasta",ar:"أرز ومكرونة",en:"Rice & pasta",icon:"🍚",descAr:"أطباق الأرز والمكرونة",descEn:"Rice and pasta dishes"},
+ {key:"baked",ar:"معجنات ومخبوزات",en:"Pastries & baked goods",icon:"🥐",descAr:"مخبوزات وفطائر منزلية",descEn:"Homemade pastries and bakes"},
+ {key:"desserts",ar:"حلويات",en:"Desserts",icon:"🍰",descAr:"حلويات ومذاقات حلوة",descEn:"Sweet treats and desserts"},
+ {key:"drinks",ar:"مشروبات",en:"Drinks",icon:"🥤",descAr:"مشروبات باردة وساخنة",descEn:"Hot and cold drinks"},
+ {key:"fast-food",ar:"وجبات سريعة",en:"Quick meals",icon:"🍔",descAr:"وجبات عملية في وقت قصير",descEn:"Practical meals in less time"},
+ {key:"healthy",ar:"أكلات صحية",en:"Healthy food",icon:"🥦",descAr:"اختيارات خفيفة ومتوازنة",descEn:"Lighter and balanced choices"},
+ {key:"budget",ar:"وجبات اقتصادية",en:"Budget meals",icon:"💰",descAr:"وصفات بمكونات بسيطة وتكلفة مناسبة",descEn:"Simple recipes with budget-friendly ingredients"},
+ {key:"variety",ar:"أكلات متنوعة",en:"More dishes",icon:"🍱",descAr:"أفكار ووصفات من مطابخ مختلفة",descEn:"Ideas from different cuisines"}
+];
+const recipeDiscovery={
+ 1:{categories:["breakfast","main","budget","fast-food"],meals:["breakfast"],cost:"budget",types:["vegetarian","quick"],ingredientTypes:["eggs","vegetables"]},
+ 2:{categories:["main","rice-pasta","fast-food","budget"],meals:["lunch","dinner"],cost:"budget",types:["quick"],ingredientTypes:["vegetables","pasta"]},
+ 3:{categories:["salads","healthy","budget"],meals:["lunch","dinner","snack"],cost:"budget",types:["healthy","vegetarian","quick"],ingredientTypes:["vegetables"]},
+ 4:{categories:["main","healthy","budget"],meals:["lunch","dinner","snack"],cost:"budget",types:["healthy","vegetarian"],ingredientTypes:["vegetables"]},
+ 5:{categories:["desserts","breakfast","baked"],meals:["breakfast","snack"],cost:"medium",types:["sweet"],ingredientTypes:["dairy","eggs","flour"]},
+ 6:{categories:["soups","healthy","budget"],meals:["lunch","dinner"],cost:"budget",types:["healthy","vegetarian"],ingredientTypes:["vegetables","legumes"]},
+ 7:{categories:["main","rice-pasta","budget"],meals:["lunch","dinner"],cost:"budget",types:["vegetarian"],ingredientTypes:["rice","pasta","legumes"]}
+};
+
 const ingredientQuantities={
 1:[[4,"حبة"],[2,"حبة"],[1,"حبة"],[0.5,"حبة"],[1,"ملعقة كبيرة"],[0.5,"ملعقة صغيرة"],[0.25,"ملعقة صغيرة"]],
 2:[[200,"جرام"],[3,"حبة"],[2,"فص"],[1,"ملعقة كبيرة"],[1,"ملعقة صغيرة"],[0.25,"ملعقة صغيرة"]],
@@ -42,17 +72,48 @@ const safeRead=(key,fallback)=>{try{const value=JSON.parse(localStorage.getItem(
 const save=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let favorites=safeRead("sfa-favorites",[]), plans=safeRead("sfa-meal-plan",[]), settings=Object.assign({dark:false,reduceMotion:false,fontSize:"normal",sound:true,voiceLanguage:"ar-EG"},safeRead("sfa-settings",{})), currentServings=2, recording=null, activeCategory="الكل", searchTerm="", previousView="recipes", currentRecipe=null, cookStep=0;
-const categories=["الكل",...new Set(recipes.map(r=>r.category))];
+let categories=["الكل",...categoryCatalog.map(c=>c.ar)];
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2400)}
 const recipeImages={"1":"https://images.unsplash.com/photo-1525351484163-7529414344d8?w=900&q=85","2":"https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=900&q=85","3":"https://images.unsplash.com/photo-1547592180-85f173990554?w=900&q=85","4":"https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=900&q=85","5":"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=900&q=85","6":"https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900&q=85","7":"https://images.unsplash.com/photo-1512058564366-18510be2db19?w=900&q=85"};
 function recipeCard(r){
  const saved=favorites.includes(r.id),photo=recipeImages[r.id];
  return '<article class="recipe-card" data-open="'+r.id+'" tabindex="0" role="button" aria-label="افتح وصفة '+esc(r.name)+'"><div class="recipe-art">'+(photo?'<img src="'+photo+'" alt="'+esc(r.name)+'" loading="lazy">':'<span>'+r.emoji+'</span>')+'<span class="tag">'+esc(r.category)+'</span><button class="favorite-btn '+(saved?"on":"")+'" data-fav="'+r.id+'" aria-label="'+(saved?"إزالة من":"إضافة إلى")+' المفضلة">'+(saved?"♥":"♡")+'</button><span class="photo-shade"></span></div><div class="recipe-info"><h3>'+esc(r.name)+'</h3><p>'+esc(r.desc)+'</p><div class="recipe-meta"><span>◷ '+r.time+' دقيقة</span><span>'+esc(r.level)+'</span></div><span class="card-discover">اكتشف الوصفة <b>←</b></span></div></article>'
 }
-function renderCategories(){$("categories").innerHTML=categories.map(c=>'<button class="category-chip '+(c===activeCategory?"active":"")+'" data-category="'+esc(c)+'">'+esc(c)+'</button>').join("")}
-function renderRecipes(){renderCategories();const list=recipes.filter(r=>(activeCategory==="الكل"||r.category===activeCategory)&&(r.name+" "+r.desc+" "+r.ingredients.join(" ")).toLocaleLowerCase("ar").includes(searchTerm));$("recipe-grid").innerHTML=list.length?list.map(recipeCard).join(""):'<div class="empty-state">لا توجد وصفات مطابقة. جرّب كلمة بحث أخرى.</div>';$("recipe-count").textContent=list.length+" وصفات"}
+function categoryCard(c,home=false){
+ const count=recipes.filter(r=>(recipeDiscovery[r.id]?.categories||[]).includes(c.key)).length;
+ const active=activeCategory===c.key;
+ const title=settings.appLanguage==="en"?c.en:c.ar,desc=settings.appLanguage==="en"?c.descEn:c.descAr;
+ return '<button type="button" class="category-card '+(active?"active":"")+(home?" home-category-card":"")+'" data-category="'+esc(c.key)+'" aria-label="'+esc(title)+'"><span class="category-card-icon">'+c.icon+'</span><span class="category-card-copy"><b>'+esc(title)+'</b><small>'+esc(desc)+'</small></span><span class="category-card-count">'+count+' '+v7Text("recipes","وصفة")+'</span></button>';
+}
+function renderCategories(){
+ const allLabel=v7Text("All recipes","كل الوصفات"),allCount=recipes.length;
+ $("categories").innerHTML='<button type="button" class="category-card all-category-card '+(activeCategory==="الكل"||activeCategory==="All"?"active":"")+'" data-category="الكل"><span class="category-card-icon">📚</span><span class="category-card-copy"><b>'+allLabel+'</b><small>'+v7Text("Browse the complete recipe library","تصفح مكتبة الوصفات بالكامل")+'</small></span><span class="category-card-count">'+allCount+' '+v7Text("recipes","وصفة")+'</span></button>'+categoryCatalog.map(c=>categoryCard(c)).join("");
+}
+function renderHomeCategories(){
+ const target=$("home-categories");if(target)target.innerHTML=categoryCatalog.slice(0,8).map(c=>categoryCard(c,true)).join("");
+}
+function applyRecipeFilters(){
+ const meal=$("filter-meal")?.value||"all",time=$("filter-time")?.value||"all",difficulty=$("filter-difficulty")?.value||"all",type=$("filter-type")?.value||"all",cost=$("filter-cost")?.value||"all";
+ return recipes.filter(r=>{
+  const meta=recipeDiscovery[r.id]||{categories:[],meals:[],types:[],cost:""};
+  const categoryMatch=activeCategory==="الكل"||activeCategory==="All"||meta.categories.includes(activeCategory);
+  const queryMatch=(r.name+" "+r.desc+" "+r.ingredients.join(" ")).toLocaleLowerCase("ar").includes(searchTerm);
+  const mealMatch=meal==="all"||meta.meals.includes(meal);
+  const timeMatch=time==="all"||(time==="15"&&r.time<=15)||(time==="30"&&r.time>15&&r.time<=30)||(time==="60"&&r.time>30&&r.time<=60)||(time==="over60"&&r.time>60);
+  const level=r.level.toLowerCase(),difficultyMatch=difficulty==="all"||(difficulty==="easy"&&/سهل|easy/.test(level))||(difficulty==="medium"&&/متوسط|medium/.test(level))||(difficulty==="hard"&&/صعب|hard/.test(level));
+  const typeMatch=type==="all"||meta.types.includes(type);
+  const costMatch=cost==="all"||meta.cost===cost;
+  return categoryMatch&&queryMatch&&mealMatch&&timeMatch&&difficultyMatch&&typeMatch&&costMatch;
+ });
+}
+function renderRecipes(){
+ renderCategories();
+ const list=applyRecipeFilters();
+ $("recipe-grid").innerHTML=list.length?list.map(recipeCard).join(""):'<div class="empty-state">'+v7Text("No recipes match these filters. Try changing your search or filters.","لا توجد وصفات مطابقة للاختيارات دي. جرّب تغيير البحث أو الفلاتر.")+'</div>';
+ $("recipe-count").textContent=list.length+" "+v7Text("recipes","وصفة");
+}
 function renderFavorites(){const fav=recipes.filter(r=>favorites.includes(r.id));$("favorites-grid").innerHTML=fav.length?fav.map(recipeCard).join(""):'<div class="empty-state">لم تضف وصفات للمفضلة بعد.<br>اضغط على ♡ في أي وصفة لإضافتها هنا.</div>';$("fav-count").textContent=favorites.length;$("dialog-fav-count").textContent=favorites.length;$("home-fav-count").textContent=favorites.length}
-function renderHome(){$("home-featured").innerHTML=recipes.slice(0,3).map(recipeCard).join("");$("home-recipe-count").textContent=recipes.length;$("home-plan-count").textContent=plans.length}
+function renderHome(){renderHomeCategories();$("home-featured").innerHTML=recipes.slice(0,3).map(recipeCard).join("");$("home-recipe-count").textContent=recipes.length;$("home-plan-count").textContent=plans.length}
 function renderPlanner(){$("plan-recipe").innerHTML=recipes.map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join("");$("meal-plan").innerHTML=plans.length?plans.map((p,i)=>{const r=recipes.find(x=>x.id===p.recipeId);return r?'<div class="plan-item"><span class="plan-emoji">'+r.emoji+'</span><div><b>'+esc(r.name)+'</b><small>'+esc(p.day)+' · '+esc(p.meal)+'</small></div><button class="delete-plan" data-delete-plan="'+i+'">حذف</button></div>':""}).join(""):'<div class="empty-state">لم تضف وجبات إلى خطتك بعد.</div>';$("home-plan-count").textContent=plans.length}
 function showView(name){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));const target=$("view-"+name);if(target)target.classList.add("active");document.querySelectorAll("[data-view]").forEach(a=>a.classList.toggle("current",a.dataset.view===name));window.scrollTo({top:0,behavior:"smooth"})}
 function openRecipe(id){const r=recipes.find(x=>x.id===id);if(!r)return;if($("favorites-dialog").open)$("favorites-dialog").close();currentRecipe=r;currentServings=(r.id===7?4:2);previousView=document.querySelector(".view.active")?.id.replace("view-","")||"recipes";cookStep=0;location.hash="recipe/"+id;renderRecipePage(r);showView("recipe")}
@@ -89,7 +150,7 @@ function assistantReply(text){
 function xHas(item,matched){return matched.some(x=>normalizeFood(x)===normalizeFood(item)||normalizeFood(item).includes(normalizeFood(x))||normalizeFood(x).includes(normalizeFood(item)))}
 function addMessage(text,type){const node=document.createElement("div");node.className="message "+type;node.textContent=text;$("assistant-messages").appendChild(node);$("assistant-messages").scrollTop=$("assistant-messages").scrollHeight}
 document.addEventListener("click",e=>{
- const category=e.target.closest("[data-category]");if(category){activeCategory=category.dataset.category;renderRecipes();return}
+ const category=e.target.closest("[data-category]");if(category){activeCategory=category.dataset.category;showView("recipes");renderRecipes();return}
  const fav=e.target.closest("[data-fav]");if(fav){e.stopPropagation();toggleFavorite(Number(fav.dataset.fav));return}
  const item=e.target.closest("[data-open]");if(item){openRecipe(Number(item.dataset.open));return}
  const del=e.target.closest("[data-delete-plan]");if(del){plans.splice(Number(del.dataset.deletePlan),1);save("sfa-meal-plan",plans);renderPlanner();toast("تم حذف الوجبة من خطتك")}
@@ -99,6 +160,8 @@ $("open-favorites").addEventListener("click",()=>{renderFavorites();$("favorites
 $("close-favorites").addEventListener("click",()=>$("favorites-dialog").close());
 $("favorites-dialog").addEventListener("click",e=>{if(e.target===$("favorites-dialog"))$("favorites-dialog").close()});
 $("search").addEventListener("input",e=>{searchTerm=e.target.value.trim().toLocaleLowerCase("ar");renderRecipes()});
+["filter-meal","filter-time","filter-difficulty","filter-type","filter-cost"].forEach(id=>$(id)?.addEventListener("change",renderRecipes));
+$("reset-recipe-filters")?.addEventListener("click",()=>{activeCategory="الكل";searchTerm="";$("search").value="";["filter-meal","filter-time","filter-difficulty","filter-type","filter-cost"].forEach(id=>{if($(id))$(id).value="all"});renderRecipes()});
 $("find-recipes").addEventListener("click",findKitchen);
 $("add-plan").addEventListener("click",()=>{plans.push({recipeId:Number($("plan-recipe").value),day:$("plan-day").value,meal:$("plan-meal").value});save("sfa-meal-plan",plans);renderPlanner();toast("تمت إضافة الوجبة إلى خطتك")});
 $("back-recipes").addEventListener("click",()=>{location.hash=previousView==="recipe"?"recipes":previousView;showView(previousView==="recipe"?"recipes":previousView)});
@@ -233,7 +296,7 @@ function applyAppLanguage(){
  // Restore Arabic baseline by refreshing views before translating, so language switching is reversible.
  if(!english){recipes.forEach((r,i)=>Object.assign(r,originalRecipeValues[i]));renderRecipes();renderHome();renderPlanner();if(currentRecipe)renderRecipePage(currentRecipe)}
  else {recipes.forEach(r=>{const e=EN_RECIPE[r.id];if(e)Object.assign(r,e)});renderRecipes();renderHome();renderPlanner();if(currentRecipe){currentRecipe=recipes.find(x=>x.id===currentRecipe.id);renderRecipePage(currentRecipe)}}
- categories.splice(0,categories.length,english?"All":"الكل",...new Set(recipes.map(r=>r.category)));activeCategory=english?"All":"الكل";renderRecipes();
+ categories.splice(0,categories.length,english?"All":"الكل",...categoryCatalog.map(c=>english?c.en:c.ar));activeCategory=english?"All":"الكل";renderRecipes();renderHomeCategories();
  document.querySelectorAll("body *").forEach(el=>{if(el.children.length===0){const raw=el.textContent.trim();if(english&&EN_TEXT[raw])el.textContent=EN_TEXT[raw];else if(!english){const pair=Object.entries(EN_TEXT).find(([ar,en])=>en===raw);if(pair)el.textContent=pair[0]}}});
  document.querySelectorAll("[placeholder]").forEach(el=>{const v=el.getAttribute("placeholder");if(english&&EN_TEXT[v])el.setAttribute("placeholder",EN_TEXT[v]);else if(!english){const pair=Object.entries(EN_TEXT).find(([ar,en])=>en===v);if(pair)el.setAttribute("placeholder",pair[0])}});
  walk(document.body);
@@ -550,3 +613,15 @@ Object.assign(EN_TEXT,{
 });
 v7UpdateHeaderLanguage();
 applySettings();
+
+
+Object.assign(EN_TEXT,{
+ "كل الوصفات":"All recipes","تصفح مكتبة الوصفات بالكامل":"Browse the complete recipe library","وصفة":"recipes","وصفات":"recipes",
+ "أكلات رئيسية":"Main dishes","مأكولات بحرية":"Seafood","دجاج ولحوم":"Chicken & meat","مشويات":"Grills","شوربات":"Soups","سلطات ومقبلات":"Salads & appetizers","سندوتشات":"Sandwiches","فطور":"Breakfast","أرز ومكرونة":"Rice & pasta","معجنات ومخبوزات":"Pastries & baked goods","حلويات":"Desserts","مشروبات":"Drinks","وجبات سريعة":"Quick meals","أكلات صحية":"Healthy food","وجبات اقتصادية":"Budget meals","أكلات متنوعة":"More dishes",
+ "أطباق مشبعة للغداء والعشاء":"Hearty lunch and dinner dishes","أسماك وروبيان ووصفات البحر":"Fish, shrimp and seafood recipes","وصفات الدجاج واللحوم":"Chicken and meat recipes","أفكار المشويات والتتبيلات":"Grilled dishes and marinades","شوربات دافئة وخفيفة":"Warm and light soups","سلطات ومقبلات لكل الوجبات":"Salads and starters for every meal","سندوتشات سهلة وسريعة":"Easy and quick sandwiches","أفكار لبداية يوم لذيذة":"Tasty ideas to start the day","أطباق الأرز والمكرونة":"Rice and pasta dishes","مخبوزات وفطائر منزلية":"Homemade pastries and bakes","حلويات ومذاقات حلوة":"Sweet treats and desserts","مشروبات باردة وساخنة":"Hot and cold drinks","وجبات عملية في وقت قصير":"Practical meals in less time","اختيارات خفيفة ومتوازنة":"Lighter and balanced choices","وصفات بمكونات بسيطة وتكلفة مناسبة":"Simple recipes with budget-friendly ingredients","أفكار ووصفات من مطابخ مختلفة":"Ideas from different cuisines",
+ "فلترة الوصفات":"Recipe filters","نوع الوجبة":"Meal","كل الوجبات":"All meals","فطور":"Breakfast","غداء":"Lunch","عشاء":"Dinner","سناك":"Snack","وقت التحضير":"Preparation time","كل الأوقات":"Any time","15 دقيقة أو أقل":"15 minutes or less","من 16 إلى 30 دقيقة":"16–30 minutes","من 31 إلى 60 دقيقة":"31–60 minutes","أكثر من ساعة":"Over 60 minutes","مستوى الصعوبة":"Difficulty","كل المستويات":"All levels","سهل":"Easy","متوسط":"Medium","صعب":"Hard","نوع الوصفة":"Recipe type","كل الأنواع":"All types","صحية":"Healthy","نباتية":"Vegetarian","سريعة":"Quick","حلو":"Sweet","التكلفة":"Cost","كل التكاليف":"All costs","اقتصادية":"Budget-friendly","متوسطة":"Moderate","إلغاء الفلاتر":"Reset filters",
+ "لا توجد وصفات مطابقة للاختيارات دي. جرّب تغيير البحث أو الفلاتر.":"No recipes match these filters. Try changing your search or filters.",
+ "أطباق مشبعة للغداء والعشاء":"Hearty lunch and dinner dishes"
+});
+
+renderRecipes();renderHomeCategories();applyAppLanguage();
