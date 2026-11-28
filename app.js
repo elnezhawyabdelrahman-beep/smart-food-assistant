@@ -420,12 +420,15 @@ function applySettings(){
  document.body.classList.toggle("reduce-motion",!!settings.reduceMotion);
  document.body.dataset.font=settings.fontSize||"normal";
  document.body.dataset.accent=settings.accentPalette||"forest";
+ document.body.style.setProperty("--user-app-bg",settings.appBackground||"");
+ document.body.style.setProperty("--user-main-text",settings.mainTextColor||"");
  if($("dark-mode"))$("dark-mode").checked=!!settings.dark;
  if($("reduce-motion"))$("reduce-motion").checked=!!settings.reduceMotion;
  if($("font-size"))$("font-size").value=settings.fontSize||"normal";
  if($("sound-effects"))$("sound-effects").checked=settings.sound!==false;
  if($("voice-language"))$("voice-language").value=settings.voiceLanguage||"ar-EG";
  if($("accent-palette"))$("accent-palette").value=settings.accentPalette||"forest";
+ document.querySelectorAll(".color-swatch").forEach(b=>{const selected=b.dataset.colorType==="background"?settings.appBackground:settings.mainTextColor;b.classList.toggle("selected",!!selected&&b.dataset.color===selected)});
 }
 if($("accent-palette"))$("accent-palette").addEventListener("change",e=>{settings.accentPalette=e.target.value;saveSettings();toast(v7Text("Theme color updated","تم تغيير لون التطبيق"))});
 /* Header language picker. Keep the existing settings selector synchronized. */
@@ -513,3 +516,37 @@ v7UpdateHeaderLanguage();
 if(settings.appLanguage==="en")applyAppLanguage();
 if(currentRecipe&&location.hash.startsWith("#recipe/"))renderRecipePage(currentRecipe);
 if(location.hash==="#notes")showView("notes");
+
+/* Responsive navigation: direction follows the selected language. */
+(function(){
+ const toggle=$("mobile-menu-toggle"),drawer=$("mobile-drawer");
+ if(!toggle||!drawer)return;
+ const close=()=>{document.body.classList.remove("mobile-menu-open");toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label",v7Text("Open menu","فتح القائمة"))};
+ toggle.addEventListener("click",()=>{const opening=!document.body.classList.contains("mobile-menu-open");document.body.classList.toggle("mobile-menu-open",opening);toggle.setAttribute("aria-expanded",String(opening));toggle.setAttribute("aria-label",opening?v7Text("Close menu","إغلاق القائمة"):v7Text("Open menu","فتح القائمة"))});
+ drawer.addEventListener("click",e=>{if(e.target.closest("[data-view]"))close();if(e.target.closest("#open-favorites"))close()});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+ document.addEventListener("click",e=>{if(document.body.classList.contains("mobile-menu-open")&&!e.target.closest("#mobile-drawer")&&!e.target.closest("#mobile-menu-toggle"))close()});
+ window.addEventListener("resize",()=>{if(window.innerWidth>850)close()});
+})();
+document.addEventListener("click",e=>{
+ const swatch=e.target.closest(".color-swatch");if(!swatch)return;
+ if(swatch.dataset.colorType==="background")settings.appBackground=swatch.dataset.color;
+ if(swatch.dataset.colorType==="text")settings.mainTextColor=swatch.dataset.color;
+ saveSettings();toast(v7Text("Color updated","تم تحديث اللون"));
+});
+Object.assign(EN_TEXT,{
+ "افتح الوصفة":"Open recipe","لا توجد كلمات مطابقة، جرّب كلمة أخرى":"No matching words found. Try another word.",
+ "لا توجد وصفات مطابقة. جرّب كلمة بحث أخرى.":"No matching recipes. Try another search term.",
+ "لم أجد وصفة مناسبة في المكتبة الحالية. جرّب مكونات أخرى.":"No suitable recipe found in the current library. Try other ingredients.",
+ "لم أجد وصفات مطابقة في مكتبة التطبيق الحالية. جرّب إضافة مكونات أخرى.":"No matching recipes were found in the current library. Try adding other ingredients.",
+ "الإعدادات":"Settings","المفضلة":"Favorites","فتح المفضلة":"Open favorites","اختيار اللغة":"Choose language","إغلاق القائمة":"Close menu","فتح القائمة":"Open menu",
+ "خلفية التطبيق بالكامل":"App background","اختار لون الخلفية الذي يظهر في كل صفحات التطبيق":"Choose the background color used throughout the app",
+ "لون النص الأساسي":"Main text color","اختار لون النصوص الرئيسية في التطبيق":"Choose the main text color used throughout the app",
+ "لون العناصر والأزرار":"Accent color","اللون المميز للأزرار والعناصر التفاعلية":"The accent color used for buttons and interactive elements",
+ "تشغيل أو إيقاف الوضع الداكن المستقل":"Turn the separate dark mode on or off",
+ "المظهر والألوان":"Appearance & colors","تم تحديث اللون":"Color updated","تم تغيير اللون":"Color updated",
+ "الوضع الداكن":"Dark mode","اللغة":"Language","مخطط الوجبات":"Meal planner","وصفاتي":"My recipes",
+ "عرض كل الوصفات ←":"View all recipes →","اكتشف الوصفة":"Open recipe","لا توجد كلمات مطابقة، جرّب كلمة أخرى":"No matching words found. Try another word."
+});
+v7UpdateHeaderLanguage();
+applySettings();
