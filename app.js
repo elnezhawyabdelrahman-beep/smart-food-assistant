@@ -215,9 +215,8 @@ $("app-language").addEventListener("change",e=>{settings.appLanguage=e.target.va
 $("kitchen-voice").addEventListener("click",()=>voiceToField("ingredients","kitchen-voice"));
 $("search-voice").addEventListener("click",()=>voiceToField("search","search-voice"));
 $("recipe-page").addEventListener("click",e=>{
- if(e.target.id==="cook-prev")changeCookStep(-1);
- if(e.target.id==="cook-next"){if(cookStep<currentRecipe.steps.length-1)changeCookStep(1);else{$("cook-mode").hidden=true;stopCookRecognition();toast("أحسنت! انتهيت من خطوات الوصفة")}}
- if(e.target.id==="cook-speak"||e.target.id==="cook-repeat")speakCurrentStep();
+ if(e.target.id==="cook-repeat")speakCurrentStep();
+ if(e.target.id==="cook-exit"){const full=document.querySelector(".recipe-content-grid");if(full)full.hidden=false;stopCookRecognition()}
  if(e.target.id==="cook-voice")startCookVoice();
  if(e.target.id==="cook-show-full")showFullRecipe();
  if(e.target.id==="cook-shopping")createShoppingList();
