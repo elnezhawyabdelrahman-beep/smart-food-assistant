@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#173f35"><meta name="description" content="مساعد الطعام الذكي — وصفات ومطبخك ومساعدك اليومي.">
-<link rel="manifest" href="/smart-food-assistant/manifest.webmanifest?v=4"><link rel="stylesheet" href="/smart-food-assistant/styles.css?v=4">
+<meta name="theme-color" content="#102f29"><meta name="description" content="مساعد الطعام الذكي — وصفات ومطبخك ومساعدك اليومي.">
+<link rel="manifest" href="/smart-food-assistant/manifest.webmanifest?v=4"><link rel="stylesheet" href="/smart-food-assistant/styles.css?v=5">
 <title>مساعد الطعام الذكي</title>
 </head>
 <body>
@@ -17,12 +17,12 @@
 </header>
 <main id="app-main">
 <section class="view active" id="view-home">
- <section class="hero">
+ <section class="hero hero-modern"><div class="hero-slides" aria-hidden="true"><div class="hero-slide active" style="background-image:url(https://images.unsplash.com/photo-1547592180-85f173990554?w=1600&q=85)"></div><div class="hero-slide" style="background-image:url(https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1600&q=85)"></div><div class="hero-slide" style="background-image:url(https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=1600&q=85)"></div><div class="hero-shade"></div></div>
   <div class="hero-copy"><span class="eyebrow">مطبخك… أفكار بلا حدود</span><h1>كل يوم أكلة<br><em>تستاهل التجربة</em></h1>
   <p>اكتشف وصفات متنوعة، واستفد من المكونات الموجودة عندك، ونظّم وجبات الأسبوع بسهولة.</p>
   <div class="hero-actions"><a class="primary-btn" href="#recipes">اكتشف الوصفات ←</a><a class="secondary-btn" href="#kitchen">ماذا أطبخ اليوم؟</a></div></div>
   <div class="hero-visual"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-dish">🥘</div><span class="hero-sticker">وصفات ألذ<br>كل يوم ✨</span></div>
- </section><div class="promo-banner" id="promo-banner"><div class="promo-item active"><span>✨</span><b>اكتشف وصفة جديدة كل يوم</b><small>أفكار متنوعة بمقادير واضحة وخطوات مفصلة</small></div><div class="promo-item"><span>🥕</span><b>ماذا يوجد في مطبخك؟</b><small>حوّل المكونات المتاحة إلى وجبة لذيذة</small></div><div class="promo-item"><span>👨‍🍳</span><b>اضبط عدد الحصص بسهولة</b><small>المقادير تتغير تلقائيًا حسب عدد الأشخاص</small></div></div>
+ </section><div class="moving-ticker"><div class="ticker-track"><span>✦ وصفات جديدة كل يوم</span><span>✦ أفكار ذكية من مكونات مطبخك</span><span>✦ مقادير مضبوطة لكل أفراد الأسرة</span><span>✦ خطّط وجبات أسبوعك بسهولة</span><span>✦ وصفات جديدة كل يوم</span></div></div><div class="promo-banner" id="promo-banner"><div class="promo-item active"><span>✨</span><b>اكتشف وصفة جديدة كل يوم</b><small>أفكار متنوعة بمقادير واضحة وخطوات مفصلة</small></div><div class="promo-item"><span>🥕</span><b>ماذا يوجد في مطبخك؟</b><small>حوّل المكونات المتاحة إلى وجبة لذيذة</small></div><div class="promo-item"><span>👨‍🍳</span><b>اضبط عدد الحصص بسهولة</b><small>المقادير تتغير تلقائيًا حسب عدد الأشخاص</small></div></div>
  <section class="quick-stats">
   <div><span class="stat-icon">📖</span><strong id="home-recipe-count">6</strong><small>وصفات متاحة حاليًا</small></div>
   <div><span class="stat-icon">❤️</span><strong id="home-fav-count">0</strong><small>وصفاتك المفضلة</small></div>
@@ -56,7 +56,7 @@
 
 
 <section class="view" id="view-settings">
-<div class="page-heading"><span class="eyebrow">تجربتك كما تحب</span><h1>الإعدادات</h1><p>تحكم في مظهر التطبيق وسهولة استخدامه.</p></div>
+<div class="settings-heading"><div><span class="eyebrow">PERSONALIZE YOUR EXPERIENCE</span><h1>خلّي التطبيق على ذوقك</h1><p>كل تفصيلة تقدر تتحكم فيها علشان تجربتك تبقى أسهل وأجمل.</p></div><span class="settings-orb">⚙</span></div>
 <div class="settings-grid">
 <section class="settings-card"><h2>🎨 المظهر والتصميم</h2>
 <label class="setting-row"><span><b>الوضع الداكن</b><small>ألوان مريحة في الإضاءة المنخفضة</small></span><input type="checkbox" id="dark-mode"></label>
@@ -81,6 +81,6 @@
 <form id="assistant-form" class="assistant-compose"><input id="assistant-input" placeholder="مثلاً: أطبخ إيه بالمكونات دي؟" autocomplete="off"><button type="button" id="voice-input" class="icon-btn" aria-label="تسجيل صوتي">🎙️</button><button class="primary-btn" type="submit">إرسال</button></form>
 <p class="assistant-note">المساعد الحالي يقترح من مكتبة الوصفات المحلية.</p></section></aside>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="/smart-food-assistant/app.js?v=4" defer></script>
-<script>if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/smart-food-assistant/sw.js?v=4').catch(()=>{}));</script>
+<script src="/smart-food-assistant/app.js?v=5" defer></script>
+<script>if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/smart-food-assistant/sw.js?v=5').catch(()=>{}));</script>
 </body></html>
