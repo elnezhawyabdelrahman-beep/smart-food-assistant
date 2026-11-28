@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#173f35">
+  <meta name="description" content="مساعد الطعام الذكي — اكتشف وصفات تناسب مكونات مطبخك.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <title>مساعد الطعام الذكي</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="الرئيسية"><span class="brand-mark">🍲</span><span>مساعد الطعام الذكي<small>أفكار لذيذة من مطبخك</small></span></a>
+    <nav class="nav"><a href="#home">الرئيسية</a><a href="#recipes">الوصفات</a><a href="#kitchen">ماذا في مطبخي؟</a><a href="#favorites">المفضلة <b id="fav-count">0</b></a></nav>
+  </header>
+  <main>
+    <section id="home" class="hero">
+      <div class="hero-copy"><span class="eyebrow">اطبخ بذكاء كل يوم</span><h1>ماذا سنطبخ <em>اليوم؟</em></h1><p>اكتشف وصفات بسيطة، وابحث عن أفكار تناسب المكونات الموجودة في مطبخك.</p><a class="primary-btn" href="#recipes">اكتشف الوصفات <span>←</span></a></div>
+      <div class="hero-art" role="img" aria-label="طبق طعام شهي"><div class="plate">🥘</div><span class="float-note">وصفات يومية ✨</span></div>
+    </section>
+    <section class="section intro-row"><div><span class="eyebrow">ابدأ من هنا</span><h2>اختار اللي يناسبك</h2></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="ابحث عن وصفة أو مكوّن..." aria-label="ابحث عن وصفة"></label></section>
+    <section class="category-list" id="categories" aria-label="تصنيفات الوصفات"></section>
+    <section id="recipes" class="section"><div class="section-heading"><div><span class="eyebrow">إلهام من المطبخ</span><h2>وصفات مختارة</h2></div><span class="muted" id="recipe-count"></span></div><div id="recipe-grid" class="recipe-grid"></div></section>
+    <section id="kitchen" class="kitchen-panel"><div><span class="eyebrow">استغل الموجود عندك</span><h2>ماذا في مطبخي؟</h2><p>اكتب المكونات المتاحة، وسنقترح عليك وصفات تحتوي عليها.</p></div><div class="kitchen-search"><input id="ingredients" placeholder="مثال: بيض، طماطم، جبنة"><button id="find-recipes" class="primary-btn">اعرض الوصفات</button><p id="kitchen-result" class="muted" aria-live="polite"></p></div></section>
+    <section id="favorites" class="section"><div class="section-heading"><div><span class="eyebrow">احتفظ بما تحب</span><h2>وصفاتك المفضلة</h2></div></div><div id="favorites-grid" class="recipe-grid"></div></section>
+  </main>
+  <footer><span>🍃 مساعد الطعام الذكي</span><span>أفكار بسيطة، ووجبات ألذ.</span></footer>
+  <dialog id="recipe-dialog" class="recipe-dialog"><button class="dialog-close" id="dialog-close" aria-label="إغلاق">×</button><div id="recipe-detail"></div></dialog>
+  <script src="./app.js" defer></script>
+  <script>if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script>
+</body>
+</html>
