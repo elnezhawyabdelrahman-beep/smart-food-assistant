@@ -228,9 +228,10 @@ function applyAppLanguage(){
  else {recipes.forEach(r=>{const e=EN_RECIPE[r.id];if(e)Object.assign(r,e)});renderRecipes();renderHome();renderPlanner();if(currentRecipe){currentRecipe=recipes.find(x=>x.id===currentRecipe.id);renderRecipePage(currentRecipe)}}
  document.querySelectorAll("body *").forEach(el=>{if(el.children.length===0){const raw=el.textContent.trim();if(english&&EN_TEXT[raw])el.textContent=EN_TEXT[raw];else if(!english){const pair=Object.entries(EN_TEXT).find(([ar,en])=>en===raw);if(pair)el.textContent=pair[0]}}});
  document.querySelectorAll("[placeholder]").forEach(el=>{const v=el.getAttribute("placeholder");if(english&&EN_TEXT[v])el.setAttribute("placeholder",EN_TEXT[v]);else if(!english){const pair=Object.entries(EN_TEXT).find(([ar,en])=>en===v);if(pair)el.setAttribute("placeholder",pair[0])}});
+ walk(document.body);
  const nav=document.querySelector(".nav");if(nav)nav.setAttribute("aria-label",english?"Main navigation":"التنقل الرئيسي");
 }
-const observer=new MutationObserver(()=>{if(settings.appLanguage==="en"){document.querySelectorAll("body *").forEach(el=>{if(el.children.length===0){const v=el.textContent.trim();if(EN_TEXT[v])el.textContent=EN_TEXT[v]}})}});
+const observer=new MutationObserver(()=>{if(settings.appLanguage==="en")walk(document.body)});
 observer.observe(document.body,{childList:true,subtree:true});
 $("app-language").addEventListener("change",e=>{settings.appLanguage=e.target.value;save("sfa-settings",settings);applyAppLanguage();applySettings();toast(settings.appLanguage==="en"?"Language changed to English":"تم تغيير لغة التطبيق إلى العربية")});
 $("kitchen-voice").addEventListener("click",()=>voiceToField("ingredients","kitchen-voice"));
