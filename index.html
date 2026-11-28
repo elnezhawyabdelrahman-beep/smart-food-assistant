@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102f29"><meta name="description" content="مساعد الطعام الذكي — وصفات ومطبخك ومساعدك اليومي.">
-<link rel="manifest" href="/smart-food-assistant/manifest.webmanifest?v=4"><link rel="stylesheet" href="/smart-food-assistant/styles.css?v=8">
+<link rel="manifest" href="/smart-food-assistant/manifest.webmanifest?v=4"><link rel="stylesheet" href="/smart-food-assistant/styles.css?v=9">
 <title>مساعد الطعام الذكي</title>
 </head>
 <body>
@@ -34,7 +34,7 @@
   <div><span class="stat-icon">❤️</span><strong id="home-fav-count">0</strong><small>وصفاتك المفضلة</small></div>
   <div><span class="stat-icon">🗓️</span><strong id="home-plan-count">0</strong><small>وجبات في خطتك</small></div>
  </section>
- <section class="section"><div class="section-heading"><div><span class="eyebrow">اختياراتنا لك</span><h2>وصفات تستحق التجربة</h2></div><a class="text-link" href="#recipes">عرض كل الوصفات ←</a></div><div id="home-featured" class="recipe-grid"></div></section>
+ <section class="section home-category-section"><div class="section-heading"><div><span class="eyebrow">اختار حسب رغبتك</span><h2>أقسام المطبخ</h2></div><a class="text-link" href="#recipes">كل الأقسام ←</a></div><div id="home-categories" class="category-list home-categories"></div></section><section class="section"><div class="section-heading"><div><span class="eyebrow">اختياراتنا لك</span><h2>وصفات تستحق التجربة</h2></div><a class="text-link" href="#recipes">عرض كل الوصفات ←</a></div><div id="home-featured" class="recipe-grid"></div></section>
  <section class="feature-banners">
   <a href="#kitchen" class="feature-banner kitchen-banner"><span>🥕</span><div><b>ماذا في مطبخي؟</b><small>اكتب مكوناتك واكتشف أفكارًا مناسبة</small></div><i>←</i></a>
   <a href="#planner" class="feature-banner planner-banner"><span>🗓️</span><div><b>خطّط أسبوعك</b><small>رتّب وجباتك مسبقًا في مكان واحد</small></div><i>←</i></a>
@@ -44,7 +44,15 @@
 <section class="view" id="view-recipes">
  <div class="page-heading"><span class="eyebrow">مكتبة المطبخ</span><h1>اكتشف وصفات جديدة</h1><p>ابحث بالاسم أو بالمكونات، واختر التصنيف المناسب.</p></div>
  <div class="search-tools"><label class="search search-wide">⌕ <input id="search" type="search" placeholder="ابحث عن وصفة أو مكوّن..." aria-label="ابحث عن وصفة"></label><button class="voice-field-btn" id="search-voice" type="button" title="بحث صوتي">🎙️</button></div>
- <div class="category-list" id="categories"></div><div class="section-heading"><h2>كل الوصفات</h2><span class="muted" id="recipe-count"></span></div><div id="recipe-grid" class="recipe-grid"></div>
+ <section class="section category-section"><div class="section-heading"><div><span class="eyebrow">اختار اللي نفسك فيه</span><h2>تصفح الأقسام</h2><p class="muted">اختار قسمًا لعرض وصفاته، وعدد الوصفات ظاهر على كل بطاقة.</p></div></div><div class="category-list" id="categories"></div></section>
+ <section class="section recipe-library-section"><div class="section-heading"><div><span class="eyebrow">ابحث واختار</span><h2>كل الوصفات</h2></div><span class="muted" id="recipe-count"></span></div>
+ <div class="recipe-filter-panel"><div class="filter-panel-title"><b>⚙️ فلترة الوصفات</b><button type="button" id="reset-recipe-filters" class="filter-reset">إلغاء الفلاتر</button></div><div class="recipe-filters">
+ <label><span>نوع الوجبة</span><select id="filter-meal"><option value="all">كل الوجبات</option><option value="breakfast">فطور</option><option value="lunch">غداء</option><option value="dinner">عشاء</option><option value="snack">سناك</option></select></label>
+ <label><span>وقت التحضير</span><select id="filter-time"><option value="all">كل الأوقات</option><option value="15">15 دقيقة أو أقل</option><option value="30">من 16 إلى 30 دقيقة</option><option value="60">من 31 إلى 60 دقيقة</option><option value="over60">أكثر من ساعة</option></select></label>
+ <label><span>مستوى الصعوبة</span><select id="filter-difficulty"><option value="all">كل المستويات</option><option value="easy">سهل</option><option value="medium">متوسط</option><option value="hard">صعب</option></select></label>
+ <label><span>نوع الوصفة</span><select id="filter-type"><option value="all">كل الأنواع</option><option value="healthy">صحية</option><option value="vegetarian">نباتية</option><option value="quick">سريعة</option><option value="sweet">حلو</option></select></label>
+ <label><span>التكلفة</span><select id="filter-cost"><option value="all">كل التكاليف</option><option value="budget">اقتصادية</option><option value="medium">متوسطة</option></select></label>
+ </div></div><div id="recipe-grid" class="recipe-grid"></div></section>
 </section>
 
 <section class="view" id="view-kitchen">
@@ -94,6 +102,6 @@
 <form id="assistant-form" class="assistant-compose"><input id="assistant-input" placeholder="مثلاً: أطبخ إيه بالمكونات دي؟" autocomplete="off"><button type="button" id="voice-input" class="icon-btn" aria-label="تسجيل صوتي">🎙️</button><button class="primary-btn" type="submit">إرسال</button></form>
 <p class="assistant-note">المساعد الحالي يقترح من مكتبة الوصفات المحلية.</p></section></aside>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="/smart-food-assistant/app.js?v=8" defer></script>
+<script src="/smart-food-assistant/app.js?v=9" defer></script>
 <script>if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/smart-food-assistant/sw.js?v=8').catch(()=>{}));</script>
 </body></html>
