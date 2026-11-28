@@ -71,7 +71,9 @@ function findKitchen(){
 }
 function normalizeFood(s){return String(s).toLocaleLowerCase("ar").replace(/[ًٌٍَُِّْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").trim()}
 function detectIngredients(text){
- const q=normalizeFood(text),dict=[["رز","أرز"],["ارز","أرز"],["مكرونه","مكرونة"],["مكرونة","مكرونة"],["شعريه","شعرية"],["شعرية","شعرية"],["حمص","حمص مسلوق"],["عدس","عدس بني"],["طماطم","طماطم"],["بندوره","طماطم"],["بصل","بصل"],["ثوم","ثوم"],["بطاطس","بطاطس"],["بيض","بيض"],["لبن","لبن"],["دقيق","دقيق"],["خيار","خيار"],["جزر","جزر"],["خس","خس"],["ليمون","ليمون"],["فلفل","فلفل"]];
+ const q=normalizeFood(text);
+ if(settings.appLanguage==="en"){const d=[["eggs","Eggs"],["egg","Eggs"],["tomatoes","Tomatoes"],["tomato","Tomatoes"],["green pepper","Green pepper"],["onion","Onion"],["pasta","Pasta"],["garlic","Garlic"],["cucumber","Cucumber"],["lettuce","Lettuce"],["lemon","Lemon"],["potatoes","Potatoes"],["potato","Potatoes"],["olive oil","Olive oil"],["paprika","Paprika"],["flour","Flour"],["milk","Milk"],["sugar","Sugar"],["baking powder","Baking powder"],["lentils","Lentils"],["carrot","Carrot"],["rice","Rice"],["vermicelli","Vermicelli"],["chickpeas","Cooked chickpeas"],["brown lentils","Brown lentils"]];return [...new Set(d.filter(x=>q.includes(normalizeFood(x[0]))).map(x=>x[1]))]}
+ const dict=[["رز","أرز"],["ارز","أرز"],["مكرونه","مكرونة"],["مكرونة","مكرونة"],["شعريه","شعرية"],["شعرية","شعرية"],["حمص","حمص مسلوق"],["عدس","عدس بني"],["طماطم","طماطم"],["بندوره","طماطم"],["بصل","بصل"],["ثوم","ثوم"],["بطاطس","بطاطس"],["بيض","بيض"],["لبن","لبن"],["دقيق","دقيق"],["خيار","خيار"],["جزر","جزر"],["خس","خس"],["ليمون","ليمون"],["فلفل","فلفل"]];
  return [...new Set(dict.filter(x=>q.includes(normalizeFood(x[0]))).map(x=>x[1]))]
 }
 function assistantReply(text){
@@ -213,7 +215,7 @@ assistantReply=function(text){
  if(/وقت|مده|دقيقه|how long|time/.test(q)){const r=currentRecipe||recipes.find(x=>q.includes(normalizeFood(x.name)));if(r)return english?"The estimated total time for "+r.name+" is about "+r.time+" minutes.":"الوقت التقديري لوصفة "+r.name+" حوالي "+r.time+" دقيقة."}
  if(/مقادير|مكونات|ingredients/.test(q)&&currentRecipe)return english?"Ingredients for "+currentRecipe.name+": "+currentRecipe.ingredients.join(", "):"مكونات "+currentRecipe.name+": "+currentRecipe.ingredients.join("، ");
  if(/خطوات|طريقه التحضير|steps|how to make/.test(q)&&currentRecipe)return english?currentRecipe.steps.map((x,i)=>(i+1)+". "+x).join("\n"):currentRecipe.steps.map((x,i)=>(i+1)+". "+x).join("\n");
- if(english&&detectIngredients(text).length===0)return "Tell me the ingredients you have, or ask about a recipe, cooking time, ingredients, or a simple substitution.";
+ if(english){const words=detectIngredients(text);if(words.length){const matches=recipes.map(r=>({r,matched:r.ingredients.filter(i=>words.some(w=>normalizeFood(i).includes(normalizeFood(w))||normalizeFood(w).includes(normalizeFood(i))))})).filter(x=>x.matched.length).sort((a,b)=>b.matched.length-a.matched.length);if(matches.length)return "Based on your ingredients ("+words.join(", ")+"), you could make: "+matches.slice(0,4).map(x=>x.r.name+" ("+x.matched.length+" matching ingredients)").join("; ")+". The closest match is "+matches[0].r.name+"."}return "Tell me the ingredients you have, or ask about a recipe, cooking time, ingredients, or a simple substitution."}
  return assistantReplyBase(text);
 };
 
@@ -226,6 +228,7 @@ function applyAppLanguage(){
  // Restore Arabic baseline by refreshing views before translating, so language switching is reversible.
  if(!english){recipes.forEach((r,i)=>Object.assign(r,originalRecipeValues[i]));renderRecipes();renderHome();renderPlanner();if(currentRecipe)renderRecipePage(currentRecipe)}
  else {recipes.forEach(r=>{const e=EN_RECIPE[r.id];if(e)Object.assign(r,e)});renderRecipes();renderHome();renderPlanner();if(currentRecipe){currentRecipe=recipes.find(x=>x.id===currentRecipe.id);renderRecipePage(currentRecipe)}}
+ categories.splice(0,categories.length,english?"All":"الكل",...new Set(recipes.map(r=>r.category)));activeCategory=english?"All":"الكل";renderRecipes();
  document.querySelectorAll("body *").forEach(el=>{if(el.children.length===0){const raw=el.textContent.trim();if(english&&EN_TEXT[raw])el.textContent=EN_TEXT[raw];else if(!english){const pair=Object.entries(EN_TEXT).find(([ar,en])=>en===raw);if(pair)el.textContent=pair[0]}}});
  document.querySelectorAll("[placeholder]").forEach(el=>{const v=el.getAttribute("placeholder");if(english&&EN_TEXT[v])el.setAttribute("placeholder",EN_TEXT[v]);else if(!english){const pair=Object.entries(EN_TEXT).find(([ar,en])=>en===v);if(pair)el.setAttribute("placeholder",pair[0])}});
  walk(document.body);
