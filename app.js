@@ -225,8 +225,8 @@ function applyAppLanguage(){
  // Restore Arabic baseline by refreshing views before translating, so language switching is reversible.
  if(!english){recipes.forEach((r,i)=>Object.assign(r,originalRecipeValues[i]));renderRecipes();renderHome();renderPlanner();if(currentRecipe)renderRecipePage(currentRecipe)}
  else {recipes.forEach(r=>{const e=EN_RECIPE[r.id];if(e)Object.assign(r,e)});renderRecipes();renderHome();renderPlanner();if(currentRecipe){currentRecipe=recipes.find(x=>x.id===currentRecipe.id);renderRecipePage(currentRecipe)}}
- document.querySelectorAll("body *").forEach(el=>{if(el.children.length===0){const raw=el.textContent.trim();if(dict&&dict[raw])el.textContent=dict[raw]}});
- document.querySelectorAll("[placeholder]").forEach(el=>{if(english){const v=el.getAttribute("placeholder");if(EN_TEXT[v])el.setAttribute("placeholder",EN_TEXT[v])}});
+ document.querySelectorAll("body *").forEach(el=>{if(el.children.length===0){const raw=el.textContent.trim();if(english&&EN_TEXT[raw])el.textContent=EN_TEXT[raw];else if(!english){const pair=Object.entries(EN_TEXT).find(([ar,en])=>en===raw);if(pair)el.textContent=pair[0]}}});
+ document.querySelectorAll("[placeholder]").forEach(el=>{const v=el.getAttribute("placeholder");if(english&&EN_TEXT[v])el.setAttribute("placeholder",EN_TEXT[v]);else if(!english){const pair=Object.entries(EN_TEXT).find(([ar,en])=>en===v);if(pair)el.setAttribute("placeholder",pair[0])}});
  const nav=document.querySelector(".nav");if(nav)nav.setAttribute("aria-label",english?"Main navigation":"التنقل الرئيسي");
 }
 const observer=new MutationObserver(()=>{if(settings.appLanguage==="en"){document.querySelectorAll("body *").forEach(el=>{if(el.children.length===0){const v=el.textContent.trim();if(EN_TEXT[v])el.textContent=EN_TEXT[v]}})}});
