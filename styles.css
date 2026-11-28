@@ -310,3 +310,8 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),input:focus:not(:fo
 .v7-discovery-links .source-links{display:flex;gap:9px;flex-wrap:wrap}
 .v7-discovery-links .source-links a{display:inline-flex;padding:9px 12px;border-radius:11px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:800;text-decoration:none}
 .v7-discovery-links .source-links a:hover,.related-recipe-links button:hover{filter:brightness(.96);transform:translateY(-1px)}
+
+/* Make the all-recipes entry point unmistakable */
+.section-heading .text-link{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));border-radius:13px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:900;transition:transform .2s,box-shadow .2s}
+.section-heading .text-link:hover{transform:translateY(-2px);box-shadow:0 8px 18px color-mix(in srgb,var(--accent) 13%,transparent)}
+.dark-theme .section-heading .text-link{border-color:#3b5143}
