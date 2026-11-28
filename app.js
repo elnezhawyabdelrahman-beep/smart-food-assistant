@@ -263,3 +263,175 @@ let heroSlideIndex=0;
 setInterval(()=>{const slides=[...document.querySelectorAll(".hero-slide")];if(slides.length){slides[heroSlideIndex].classList.remove("active");heroSlideIndex=(heroSlideIndex+1)%slides.length;slides[heroSlideIndex].classList.add("active")}},6000);
 let promoIndex=0;setInterval(()=>{const items=[...document.querySelectorAll(".promo-item")];if(items.length){items[promoIndex].classList.remove("active");promoIndex=(promoIndex+1)%items.length;items[promoIndex].classList.add("active")}},5000);
 if(location.hash.startsWith("#recipe/")){const id=Number(location.hash.split("/")[1]);const r=recipes.find(x=>x.id===id);if(r){currentRecipe=r;currentServings=(r.id===7?4:2);renderRecipePage(r);showView("recipe")}}
+
+
+/* v7 functional layer: structured ingredient matching, notes, theme palettes, localization controls and global voice navigation */
+const V7_ORIGINAL_RECIPE_RENDER = originalRenderRecipePage;
+const V7_LEGACY_ASSISTANT_REPLY = assistantReply;
+const v7NotesKey = "sfa-notes";
+let v7Notes = safeRead(v7NotesKey, []);
+if (!Array.isArray(v7Notes)) v7Notes = [];
+function v7Now(){return new Date().toISOString()}
+function v7Text(en,ar){return settings.appLanguage==="en"?en:ar}
+function v7Normalize(s){return normalizeFood(String(s||"")).replace(/[^a-z0-9\u0600-\u06ff]+/gi," ").trim()}
+function v7MatchIngredients(input){
+ const detected=detectIngredients(input);
+ const aliases={
+  "ارز":["رز","ارز"],"مكرونة":["مكرونه","مكرونة","pasta"],"شعرية":["شعريه","شعرية","vermicelli"],
+  "حمص مسلوق":["حمص","chickpeas"],"عدس بني":["عدس","lentils"],"بيض":["بيض","egg","eggs"],
+  "طماطم":["طماطم","بندوره","tomato","tomatoes"],"بصل":["بصل","onion"],"ثوم":["ثوم","garlic"],
+  "بطاطس":["بطاطس","بطاطا","potato","potatoes"],"لبن":["لبن","حليب","milk"],"دقيق":["دقيق","طحين","flour"],
+  "خيار":["خيار","cucumber"],"جزر":["جزر","carrot"],"خس":["خس","lettuce"],"ليمون":["ليمون","lemon"],
+  "فلفل أخضر":["فلفل","فلفل اخضر","green pepper"],"زيت زيتون":["زيت زيتون","olive oil"]
+ };
+ const expanded=[...new Set(detected.flatMap(x=>aliases[x]||[x]).map(v7Normalize))];
+ const allWords=String(input||"").split(/[,،\n;؛]+/).map(v7Normalize).filter(Boolean);
+ const terms=[...new Set([...expanded,...allWords])];
+ const isMatch=item=>{const n=v7Normalize(item);return terms.some(t=>t===n||t.length>2&&(n.includes(t)||t.includes(n)))};
+ return recipes.map(r=>{
+  const matched=r.ingredients.filter(isMatch);
+  const missing=r.ingredients.filter(i=>!matched.includes(i));
+  const score=matched.length/Math.max(1,r.ingredients.length);
+  return {recipe:r,matched,missing,score};
+ }).filter(x=>x.matched.length>0).sort((a,b)=>b.score-a.score||b.matched.length-a.matched.length||a.missing.length-b.missing.length);
+}
+function v7RenderMatchCards(target,results,assistantMode=false){
+ if(!target)return;
+ if(!results.length){target.innerHTML='<div class="note-empty">'+v7Text("No matching recipes were found in the current recipe library. Try adding other ingredients.","لم أجد وصفات مطابقة في مكتبة التطبيق الحالية. جرّب إضافة مكونات أخرى.")+'</div>';return}
+ target.innerHTML=results.slice(0,8).map((x,i)=>{
+  const r=x.recipe, pct=Math.round(x.score*100);
+  return '<article class="'+(assistantMode?"assistant-match-card":"match-result-card")+'">'+(assistantMode?"":'<div class="match-result-emoji">'+esc(r.emoji||"🍽️")+'</div>')+'<div><div class="match-score">'+(i+1)+'. '+pct+'% '+v7Text("ingredient match","تطابق المكونات")+'</div><h3>'+esc(r.name)+'</h3><p class="match-good"><b>'+v7Text("Available: ","الموجود عندك: ")+'</b>'+esc(x.matched.join(settings.appLanguage==="en"?", ":"، "))+'</p><p class="match-missing"><b>'+v7Text("Missing: ","الناقص: ")+'</b>'+esc(x.missing.length?x.missing.join(settings.appLanguage==="en"?", ":"، "):v7Text("Nothing essential","لا توجد مكونات أساسية ناقصة"))+'</p>'+(assistantMode?'<small>'+x.matched.length+' / '+r.ingredients.length+' '+v7Text("ingredients","مكونات")+'</small>':"")+'<button type="button" data-open="'+r.id+'">'+v7Text("Open recipe","عرض الوصفة")+'</button></div></article>';
+ }).join("");
+}
+findKitchen=function(){
+ const raw=$("ingredients").value.trim(),target=$("kitchen-results");
+ target.classList.add("match-results");
+ if(!raw){target.innerHTML='<div class="note-empty">'+v7Text("Enter at least one ingredient first.","اكتب مكوّنًا واحدًا على الأقل الأول.")+'</div>';return}
+ const results=v7MatchIngredients(raw);
+ v7RenderMatchCards(target,results,false);
+ if(results.length)toast(v7Text(results.length+" matching recipes found","تم العثور على "+results.length+" وصفات مناسبة"));
+};
+function v7AddAssistantMessage(value,type){
+ const node=document.createElement("div");node.className="message "+type;node.textContent=value;$("assistant-messages").appendChild(node);$("assistant-messages").scrollTop=$("assistant-messages").scrollHeight;return node;
+}
+function v7HandleAssistant(value){
+ const q=v7Normalize(value), results=v7MatchIngredients(value);
+ if(results.length && (detectIngredients(value).length||/رز|ارز|مكرونه|مكرونة|طماطم|بطاطس|بيض|دقيق|pasta|tomato|potato|egg|rice|ingredients/.test(q))){
+  v7AddAssistantMessage(v7Text("I compared your ingredients with the saved recipes. Here are the closest matches, from strongest to weakest:","قارنت المكونات اللي كتبتها بكل الوصفات المسجلة. دي أفضل النتائج مرتبة من أعلى تطابق لأقل تطابق:"),"bot");
+  const box=document.createElement("div");box.className="assistant-match-list";$("assistant-messages").appendChild(box);v7RenderMatchCards(box,results,true);$("assistant-messages").scrollTop=$("assistant-messages").scrollHeight;return;
+ }
+ const reply=V7_LEGACY_ASSISTANT_REPLY(value);
+ v7AddAssistantMessage(reply,"bot");
+}
+const oldAssistantForm=$("assistant-form"),newAssistantForm=oldAssistantForm.cloneNode(true);
+oldAssistantForm.replaceWith(newAssistantForm);
+newAssistantForm.addEventListener("submit",e=>{e.preventDefault();const input=$("assistant-input"),value=input.value.trim();if(!value)return;v7AddAssistantMessage(value,"user");v7HandleAssistant(value);input.value=""});
+$("find-recipes").removeEventListener?.("click",findKitchen);
+$("find-recipes").addEventListener("click",findKitchen);
+$("ingredients").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();findKitchen()}});
+/* Dedicated notes workspace */
+function v7MigrateOldNotes(){
+ recipes.forEach(r=>{const old=safeRead("sfa-recipe-note-"+r.id,null);if(old&&(old.note||old.rating)&&!v7Notes.some(n=>n.legacyRecipeId===r.id)){v7Notes.push({id:"legacy-"+r.id,title:v7Text("Notes for ","ملاحظات وصفة ")+r.name,content:old.note||"",recipeId:r.id,category:"وصفات",rating:old.rating||"",pinned:false,createdAt:v7Now(),updatedAt:v7Now(),legacyRecipeId:r.id})}});
+ save(v7NotesKey,v7Notes);
+}
+function v7ResetNoteForm(){ $("note-id").value="";$("note-title").value="";$("note-recipe").value="";$("note-category").value="عام";$("note-content").value=""}
+function v7RenderNotes(){
+ if(!$("notes-list"))return;
+ const select=$("note-recipe");select.innerHTML='<option value="">'+v7Text("General note","ملاحظة عامة")+'</option>'+recipes.map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join("");
+ const query=v7Normalize($("notes-search").value),cat=$("notes-filter").value;
+ const items=v7Notes.filter(n=>(!cat||n.category===cat)&&(!query||v7Normalize(n.title+" "+n.content).includes(query))).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||new Date(b.updatedAt)-new Date(a.updatedAt));
+ $("notes-list").innerHTML=items.length?items.map(n=>'<article class="note-card" data-note-card="'+esc(n.id)+'"><div class="note-card-head"><div><h3>'+esc(n.title||v7Text("Untitled note","ملاحظة بدون عنوان"))+'</h3><div class="note-meta"><span>'+esc(n.category||"عام")+'</span><span>'+(n.recipeId?(recipes.find(r=>r.id===Number(n.recipeId))?.name||""):"")+'</span><span>'+new Date(n.updatedAt||n.createdAt).toLocaleString(settings.appLanguage==="en"?"en-US":"ar-EG")+'</span></div></div>'+(n.pinned?'<span class="note-pin">★</span>':"")+'</div><p>'+esc(n.content||"")+(n.rating?'\\n'+v7Text("Rating: ","التقييم: ")+n.rating+"/5":"")+'</p><div class="note-card-actions"><button data-note-edit="'+esc(n.id)+'">'+v7Text("Edit","تعديل")+'</button><button data-note-pin="'+esc(n.id)+'">'+(n.pinned?v7Text("Unpin","إلغاء التثبيت"):v7Text("Pin","تثبيت"))+'</button><button data-note-delete="'+esc(n.id)+'">'+v7Text("Delete","حذف")+'</button></div></article>').join(""):'<div class="note-empty">'+v7Text("No notes yet. Create your first note.","لا توجد ملاحظات بعد. اكتب أول ملاحظة ليك.")+'</div>';
+}
+if($("note-form")){
+ v7MigrateOldNotes();v7RenderNotes();
+ $("note-form").addEventListener("submit",e=>{e.preventDefault();const title=$("note-title").value.trim(),content=$("note-content").value.trim();if(!title&&!content){toast(v7Text("Write a title or note first.","اكتب عنوانًا أو محتوى للملاحظة أولًا."));return}const id=$("note-id").value,now=v7Now(),existing=v7Notes.find(n=>n.id===id);const item={id:id||"note-"+Date.now(),title:title||v7Text("Untitled note","ملاحظة بدون عنوان"),content,recipeId:$("note-recipe").value||null,category:$("note-category").value,createdAt:existing?.createdAt||now,updatedAt:now,pinned:existing?.pinned||false};if(existing)Object.assign(existing,item);else v7Notes.unshift(item);save(v7NotesKey,v7Notes);v7ResetNoteForm();v7RenderNotes();toast(v7Text("Note saved on this device","تم حفظ الملاحظة على هذا الجهاز"))});
+ $("note-reset").addEventListener("click",v7ResetNoteForm);
+ $("notes-search").addEventListener("input",v7RenderNotes);$("notes-filter").addEventListener("change",v7RenderNotes);
+ $("notes-list").addEventListener("click",e=>{
+  const edit=e.target.closest("[data-note-edit]"),pin=e.target.closest("[data-note-pin]"),del=e.target.closest("[data-note-delete]");
+  if(edit){const n=v7Notes.find(x=>x.id===edit.dataset.noteEdit);if(!n)return;$("note-id").value=n.id;$("note-title").value=n.title;$("note-content").value=n.content;$("note-recipe").value=n.recipeId||"";$("note-category").value=n.category||"عام";$("note-title").focus();return}
+  if(pin){const n=v7Notes.find(x=>x.id===pin.dataset.notePin);if(n){n.pinned=!n.pinned;n.updatedAt=v7Now();save(v7NotesKey,v7Notes);v7RenderNotes()}return}
+  if(del){v7Notes=v7Notes.filter(x=>x.id!==del.dataset.noteDelete);save(v7NotesKey,v7Notes);v7RenderNotes();toast(v7Text("Note deleted","تم حذف الملاحظة"))}
+ });
+}
+/* Remove the old oversized notes/rating panel from every recipe page, keep optional cook mode. */
+renderRecipePage=function(r){
+ V7_ORIGINAL_RECIPE_RENDER(r);
+ const detail=$("recipe-page").querySelector(".recipe-detail-page");
+ if(detail)detail.querySelectorAll(".personal-recipe-note").forEach(n=>n.remove());
+ const mode=$("cook-mode");
+ if(mode)mode.innerHTML='<div class="cook-mode-top"><span class="cook-mode-kicker">👨‍🍳 '+v7Text("Cooking mode","وضع الطبخ التفاعلي")+'</span><button id="cook-show-full" class="cook-small-btn">'+v7Text("Show full recipe","عرض الوصفة كاملة")+'</button></div><div class="cook-step-card"><small id="cook-progress"></small><p id="cook-step-text"></p></div><div class="cook-controls"><button id="cook-prev">'+v7Text("Previous","السابق")+'</button><button id="cook-next">'+v7Text("Next","التالي")+'</button><button id="cook-speak">🔊 '+v7Text("Read step","اقرأ الخطوة")+'</button><button id="cook-repeat">↻ '+v7Text("Repeat","إعادة")+'</button></div><div class="cook-voice-row"><button id="cook-voice" class="outline-btn">🎙️ '+v7Text("Voice commands","الأوامر الصوتية")+'</button><span id="cook-voice-status">'+v7Text("Say: next, previous, repeat step","قل: التالي، السابق، كرر الخطوة")+'</span></div><div class="cook-tools"><label>'+v7Text("Step timer (minutes)","مؤقت الخطوة (دقائق)")+' <input id="step-timer-minutes" type="number" min="1" max="180" placeholder="'+v7Text("Optional","اختياري")+'"></label><button id="start-step-timer" class="outline-btn">'+v7Text("Start timer","ابدأ المؤقت")+'</button><b id="step-timer-display"></b><button id="cook-shopping" class="outline-btn">🛒 '+v7Text("Shopping list","قائمة التسوق")+'</button></div>';
+ const saved=safeRead("sfa-cook-step-"+r.id,0);cookStep=Math.max(0,Math.min(r.steps.length-1,Number(saved)||0));
+};
+$("recipe-page").addEventListener("click",e=>{
+ if(e.target.id==="cook-repeat")speakCurrentStep();
+ if(e.target.id==="cook-show-full")showFullRecipe();
+ if(e.target.id==="cook-voice")startCookVoice();
+ if(e.target.id==="cook-shopping")createShoppingList();
+ if(e.target.id==="start-step-timer")startStepTimer();
+});
+/* Theme settings: a selectable palette and a redesigned charcoal-green dark mode. */
+function applySettings(){
+ document.body.classList.toggle("dark-theme",!!settings.dark);
+ document.body.classList.toggle("reduce-motion",!!settings.reduceMotion);
+ document.body.dataset.font=settings.fontSize||"normal";
+ document.body.dataset.accent=settings.accentPalette||"forest";
+ if($("dark-mode"))$("dark-mode").checked=!!settings.dark;
+ if($("reduce-motion"))$("reduce-motion").checked=!!settings.reduceMotion;
+ if($("font-size"))$("font-size").value=settings.fontSize||"normal";
+ if($("sound-effects"))$("sound-effects").checked=settings.sound!==false;
+ if($("voice-language"))$("voice-language").value=settings.voiceLanguage||"ar-EG";
+ if($("accent-palette"))$("accent-palette").value=settings.accentPalette||"forest";
+}
+if($("accent-palette"))$("accent-palette").addEventListener("change",e=>{settings.accentPalette=e.target.value;saveSettings();toast(v7Text("Theme color updated","تم تغيير لون التطبيق"))});
+/* Header language picker. Keep the existing settings selector synchronized. */
+function v7UpdateHeaderLanguage(){if($("language-current"))$("language-current").textContent=settings.appLanguage==="en"?"ENG":"عربي"}
+$("language-toggle").addEventListener("click",()=>{const menu=$("language-menu"),open=menu.hidden;menu.hidden=!open;$("language-toggle").setAttribute("aria-expanded",String(open))});
+$("language-menu").addEventListener("click",e=>{const b=e.target.closest("[data-language]");if(!b)return;settings.appLanguage=b.dataset.language;save("sfa-settings",settings);$("app-language").value=settings.appLanguage;applyAppLanguage();applySettings();v7UpdateHeaderLanguage();$("language-menu").hidden=true;$("language-toggle").setAttribute("aria-expanded","false");v7RenderNotes();toast(v7Text("Language changed","تم تغيير اللغة"))});
+document.addEventListener("click",e=>{if(!e.target.closest(".language-control")){$("language-menu").hidden=true;$("language-toggle").setAttribute("aria-expanded","false")}});
+const oldLanguageSelect=$("app-language");
+oldLanguageSelect.addEventListener("change",e=>{settings.appLanguage=e.target.value;save("sfa-settings",settings);v7UpdateHeaderLanguage();v7RenderNotes()});
+/* Global voice navigation. Browser microphone access starts only after a deliberate tap. */
+let v7GlobalRecognition=null;
+function v7StopGlobalVoice(){if(v7GlobalRecognition){try{v7GlobalRecognition.stop()}catch{}v7GlobalRecognition=null}const b=$("global-voice");if(b){b.classList.remove("recording");$("global-voice-label").textContent=v7Text("Speak","تحدث")}}
+function v7RunVoiceCommand(spoken){
+ let q=v7Normalize(spoken).replace(/يا مساعد|hey assistant|hello assistant|مساعد الطعام الذكي/g,"").trim();
+ if(/افتح|ادخل|روح|اذهب|open|go to|show/.test(q)){
+  if(/مفضله|المفضله|favorites/.test(q)){renderFavorites();$("favorites-dialog").showModal();return v7Text("Opening favorites","بفتح المفضلة")}
+  if(/اعدادات|الاعدادات|settings/.test(q)){location.hash="settings";showView("settings");return v7Text("Opening settings","بفتح الإعدادات")}
+  if(/ملاحظات|ملاحظاتي|notes/.test(q)){location.hash="notes";showView("notes");return v7Text("Opening notes","بفتح ملاحظاتي")}
+  if(/مطبخي|مطبخ|kitchen/.test(q)){location.hash="kitchen";showView("kitchen");return v7Text("Opening What's in my kitchen","بفتح ماذا في مطبخي")}
+  if(/وصفات|recipes/.test(q)){location.hash="recipes";showView("recipes");return v7Text("Opening recipes","بفتح الوصفات")}
+  if(/مخطط|وجبات|planner|meal plan/.test(q)){location.hash="planner";showView("planner");return v7Text("Opening meal planner","بفتح مخطط الوجبات")}
+  if(/الرئيسيه|home/.test(q)){location.hash="home";showView("home");return v7Text("Opening home","بفتح الرئيسية")}
+  const found=recipes.find(r=>v7Normalize(r.name).includes(q.replace(/افتح|ادخل|روح|اذهب|open|go to|show/g,"").trim())||q.includes(v7Normalize(r.name)));
+  if(found){openRecipe(found.id);return v7Text("Opening "+found.name,"بفتح وصفة "+found.name)}
+ }
+ $("assistant-input").value=spoken;
+ if(!$("assistant-popover").hidden){}else $("assistant-popover").hidden=false;
+ $("assistant-form").requestSubmit();
+ return v7Text("I sent that to the food assistant","حوّلت طلبك للمساعد الذكي");
+}
+function v7StartGlobalVoice(){
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition){toast(v7Text("Voice recognition is not supported in this browser. Try Chrome on HTTPS.","التعرف على الصوت غير مدعوم في المتصفح ده. جرّب Chrome وافتح التطبيق عبر HTTPS."));return}
+ if(v7GlobalRecognition){v7StopGlobalVoice();return}
+ try{
+  v7GlobalRecognition=new Recognition();v7GlobalRecognition.lang=settings.appLanguage==="en"?"en-US":(settings.voiceLanguage||"ar-EG");v7GlobalRecognition.continuous=true;v7GlobalRecognition.interimResults=false;
+  v7GlobalRecognition.onresult=e=>{const heard=e.results[e.results.length-1][0].transcript;const reply=v7RunVoiceCommand(heard);toast(heard+" — "+reply)};
+  v7GlobalRecognition.onerror=e=>{toast(e.error==="not-allowed"?v7Text("Allow microphone access in browser settings.","اسمح باستخدام الميكروفون من إعدادات المتصفح."):v7Text("Voice recognition stopped.","توقف التعرف على الصوت."));v7StopGlobalVoice()};
+  v7GlobalRecognition.onend=()=>{if(v7GlobalRecognition){v7GlobalRecognition=null;$("global-voice").classList.remove("recording");$("global-voice-label").textContent=v7Text("Speak","تحدث")}};
+  v7GlobalRecognition.start();$("global-voice").classList.add("recording");$("global-voice-label").textContent=v7Text("Listening…","بيسمعك…");toast(v7Text("Listening. Say a command or start with “Hey assistant”.","بدأ الاستماع. قل الأمر أو ابدأ بـ يا مساعد."));
+ }catch{v7StopGlobalVoice();toast(v7Text("Could not start the microphone.","تعذر تشغيل الميكروفون."))}
+}
+$("global-voice").addEventListener("click",v7StartGlobalVoice);
+/* Voice commands can be handed to the assistant from the global microphone. */
+const priorHashHandler=window.onhashchange;
+window.addEventListener("hashchange",()=>{if(location.hash==="#notes")v7RenderNotes()});
+/* Expand the English dictionary for the newly added interface and sync the header. */
+Object.assign(EN_TEXT,{
+ "ملاحظاتي":"My notes","مساحتك الخاصة":"Your personal space","احفظ أفكارك وتعديلاتك وملاحظات المطبخ في مكان واحد.":"Save your ideas, recipe adjustments and kitchen notes in one place.","عنوان الملاحظة":"Note title","الوصفة المرتبطة":"Related recipe","ملاحظة عامة":"General note","التصنيف":"Category","مكونات ومشتريات":"Ingredients & shopping","أفكار وتجارب":"Ideas & experiments","المحتوى":"Content","اكتب ملاحظتك هنا...":"Write your note here...","حفظ الملاحظة":"Save note","ملاحظة جديدة":"New note","ابحث في ملاحظاتك...":"Search your notes...","كل التصنيفات":"All categories","لون التطبيق":"App accent color","اختر اللون الأساسي الذي يظهر في الأزرار والعناصر":"Choose the main color used for buttons and highlights","أخضر الغابة":"Forest green","أزرق المحيط":"Ocean blue","موف هادئ":"Soft plum","طوبي دافئ":"Warm terracotta","تركواز":"Teal","وردي":"Rose","ذهبي":"Amber","تحدث":"Speak","الاستماع":"Listening","التحكم الصوتي":"Voice control"
+});
+v7UpdateHeaderLanguage();
+if(settings.appLanguage==="en")applyAppLanguage();
+if(location.hash==="#notes")showView("notes");
