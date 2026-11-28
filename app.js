@@ -320,6 +320,20 @@ function v7HandleAssistant(value){
   v7AddAssistantMessage(v7Text("I compared your ingredients with the saved recipes. Here are the closest matches, from strongest to weakest:","قارنت المكونات اللي كتبتها بكل الوصفات المسجلة. دي أفضل النتائج مرتبة من أعلى تطابق لأقل تطابق:"),"bot");
   const box=document.createElement("div");box.className="assistant-match-list";$("assistant-messages").appendChild(box);v7RenderMatchCards(box,results,true);$("assistant-messages").scrollTop=$("assistant-messages").scrollHeight;return;
  }
+ if(/سريع|مستعجل|وقت قليل|quick|under \d+ minutes/.test(q)){
+  const quick=recipes.filter(r=>r.time<=20).sort((a,b)=>a.time-b.time);
+  v7AddAssistantMessage(v7Text("Here are the quickest recipes in the library:","دي أسرع الوصفات الموجودة في المكتبة:"),"bot");
+  const box=document.createElement("div");box.className="assistant-match-list";$("assistant-messages").appendChild(box);
+  v7RenderMatchCards(box,quick.map(recipe=>({recipe,matched:[],missing:recipe.ingredients,score:0})),true);return;
+ }
+ if(/فطور|غداء|عشاء|حلويات|حلو|breakfast|lunch|dinner|dessert/.test(q)){
+  const key=/فطور|breakfast/.test(q)?"فطور":/حلويات|حلو|dessert/.test(q)?"حلويات":/عشاء|dinner/.test(q)?"عشاء":"غداء";
+  const categoryRecipes=recipes.filter(r=>r.category===key||(settings.appLanguage==="en"&&r.category===(key==="فطور"?"Breakfast":key==="غداء"?"Lunch":key==="حلويات"?"Desserts":"Dinner")));
+  if(categoryRecipes.length){v7AddAssistantMessage(v7Text("Here are recipes for that meal:","دي الوصفات المناسبة للوجبة دي:"),"bot");const box=document.createElement("div");box.className="assistant-match-list";$("assistant-messages").appendChild(box);v7RenderMatchCards(box,categoryRecipes.map(recipe=>({recipe,matched:[],missing:recipe.ingredients,score:0})),true);return}
+ }
+ if(/بديل|استبدل|substitute|instead of/.test(q)){
+  v7AddAssistantMessage(V7_LEGACY_ASSISTANT_REPLY(value),"bot");return;
+ }
  const reply=V7_LEGACY_ASSISTANT_REPLY(value);
  v7AddAssistantMessage(reply,"bot");
 }
@@ -359,6 +373,21 @@ if($("note-form")){
 renderRecipePage=function(r){
  V7_ORIGINAL_RECIPE_RENDER(r);
  const detail=$("recipe-page").querySelector(".recipe-detail-page");
+ if(detail&&!detail.querySelector(".v7-discovery-links")){
+  const q=encodeURIComponent(r.name+" recipe");
+  const ingredientsQ=encodeURIComponent(r.ingredients.join(" "));
+  const related=recipes.filter(x=>x.id!==r.id&&x.category===r.category).slice(0,3);
+  const links=[
+   ["▶ "+v7Text("Video tutorials","فيديوهات شرح"),"https://www.youtube.com/results?search_query="+q],
+   ["🥕 "+v7Text("Ingredient guide","معلومات عن المكونات"),"https://www.google.com/search?q="+ingredientsQ+" ingredients guide"],
+   ["♻ "+v7Text("Ingredient substitutions","بدائل المكونات"),"https://www.google.com/search?q="+q+" ingredient substitutions"],
+   ["🍳 "+v7Text("Cooking techniques","تقنيات الطهي"),"https://www.google.com/search?q="+q+" cooking techniques"],
+   ["🥗 "+v7Text("Side dishes","أطباق جانبية"),"https://www.google.com/search?q="+q+" side dishes"]
+  ];
+  const relatedHtml=related.length?'<div class="related-recipe-links"><b>'+v7Text("Similar recipes in this app","وصفات مشابهة داخل التطبيق")+'</b>'+related.map(x=>'<button type="button" data-open="'+x.id+'">'+esc(x.name)+' ←</button>').join("")+'</div>':"";
+  detail.insertAdjacentHTML("beforeend",'<section class="content-panel v7-discovery-links"><h2>'+v7Text("Explore more about this recipe","اكتشف المزيد عن الوصفة")+'</h2><p class="muted">'+v7Text("Useful learning links and related ideas","روابط مفيدة للتعلم وأفكار مرتبطة بالوصفة")+'</p><div class="source-links">'+links.map(x=>'<a href="'+esc(x[1])+'" target="_blank" rel="noopener noreferrer">'+esc(x[0])+' ↗</a>').join("")+'</div>'+relatedHtml+'</section>');
+ }
+
  if(detail)detail.querySelectorAll(".personal-recipe-note").forEach(n=>n.remove());
  const mode=$("cook-mode");
  if(mode)mode.innerHTML='<div class="cook-mode-top"><span class="cook-mode-kicker">👨‍🍳 '+v7Text("Cooking mode","وضع الطبخ التفاعلي")+'</span><button id="cook-show-full" class="cook-small-btn">'+v7Text("Show full recipe","عرض الوصفة كاملة")+'</button></div><div class="cook-step-card"><small id="cook-progress"></small><p id="cook-step-text"></p></div><div class="cook-controls"><button id="cook-prev">'+v7Text("Previous","السابق")+'</button><button id="cook-next">'+v7Text("Next","التالي")+'</button><button id="cook-speak">🔊 '+v7Text("Read step","اقرأ الخطوة")+'</button><button id="cook-repeat">↻ '+v7Text("Repeat","إعادة")+'</button></div><div class="cook-voice-row"><button id="cook-voice" class="outline-btn">🎙️ '+v7Text("Voice commands","الأوامر الصوتية")+'</button><span id="cook-voice-status">'+v7Text("Say: next, previous, repeat step","قل: التالي، السابق، كرر الخطوة")+'</span></div><div class="cook-tools"><label>'+v7Text("Step timer (minutes)","مؤقت الخطوة (دقائق)")+' <input id="step-timer-minutes" type="number" min="1" max="180" placeholder="'+v7Text("Optional","اختياري")+'"></label><button id="start-step-timer" class="outline-btn">'+v7Text("Start timer","ابدأ المؤقت")+'</button><b id="step-timer-display"></b><button id="cook-shopping" class="outline-btn">🛒 '+v7Text("Shopping list","قائمة التسوق")+'</button></div>';
