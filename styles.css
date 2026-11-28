@@ -369,7 +369,7 @@ body[data-accent="terracotta"]{--green:#874b3d;--green2:#b96d58}
 body[data-accent="teal"]{--green:#176d70;--green2:#29969a}
 body[data-accent="rose"]{--green:#914b67;--green2:#c36d8b}
 body[data-accent="amber"]{--green:#8b641b;--green2:#bd8c2c}
-@media(min-width:851px){
+@media(min-width:761px){
  .topbar{min-height:76px}
  .mobile-drawer{width:100%}
  .header-actions{flex-direction:row}
@@ -379,7 +379,7 @@ body[data-accent="amber"]{--green:#8b641b;--green2:#bd8c2c}
  [dir="ltr"] .nav{order:1;justify-content:flex-start}
  [dir="ltr"] .header-actions{order:2}
 }
-@media(max-width:850px){
+@media(max-width:760px){
  .topbar{min-height:70px;padding:10px 16px;gap:10px}
  .brand{display:flex;order:1}
  .mobile-menu-toggle{display:flex;order:2;width:43px;height:43px;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:12px;background:transparent;cursor:pointer;flex:none}
@@ -399,5 +399,8 @@ body[data-accent="amber"]{--green:#8b641b;--green2:#bd8c2c}
 }
 @media(max-width:420px){.brand small{display:none}.brand-mark{width:39px;height:39px}.color-swatch{width:34px;flex-basis:34px}}
 
-@media(max-width:850px){.mobile-menu-toggle{order:1}.brand{order:2}}
+@media(max-width:760px){.mobile-menu-toggle{order:1}.brand{order:2}}
 body .page-heading h1,body .section h2,body .recipe-info h3,body .detail-title h1,body .content-panel h2,body .settings-card h2,body .setting-row b,body .field-label{color:var(--user-main-text,var(--green))}
+
+@media(max-width:760px){.mobile-drawer{visibility:hidden;pointer-events:none}body.mobile-menu-open .mobile-drawer{visibility:visible;pointer-events:auto}}
+@media(min-width:761px){.mobile-drawer{visibility:visible!important;pointer-events:auto!important}}
