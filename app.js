@@ -354,7 +354,7 @@ function v7MigrateOldNotes(){
  recipes.forEach(r=>{const old=safeRead("sfa-recipe-note-"+r.id,null);if(old&&(old.note||old.rating)&&!v7Notes.some(n=>n.legacyRecipeId===r.id)){v7Notes.push({id:"legacy-"+r.id,title:v7Text("Notes for ","ملاحظات وصفة ")+r.name,content:old.note||"",recipeId:r.id,category:"وصفات",rating:old.rating||"",pinned:false,createdAt:v7Now(),updatedAt:v7Now(),legacyRecipeId:r.id})}});
  save(v7NotesKey,v7Notes);
 }
-function v7ResetNoteForm(){ $("note-id").value="";$("note-title").value="";$("note-recipe").value="";$("note-category").value="عام";$("note-content").value=""}
+function v7ResetNoteForm(){ $("note-id").value="";$("note-title").value="";$("note-recipe").value="";$("note-category").value="عام";$("note-rating").value="";$("note-content").value="";localStorage.removeItem("sfa-note-draft")}
 function v7RenderNotes(){
  if(!$("notes-list"))return;
  const select=$("note-recipe");select.innerHTML='<option value="">'+v7Text("General note","ملاحظة عامة")+'</option>'+recipes.map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join("");
@@ -364,12 +364,21 @@ function v7RenderNotes(){
 }
 if($("note-form")){
  v7MigrateOldNotes();v7RenderNotes();
- $("note-form").addEventListener("submit",e=>{e.preventDefault();const title=$("note-title").value.trim(),content=$("note-content").value.trim();if(!title&&!content){toast(v7Text("Write a title or note first.","اكتب عنوانًا أو محتوى للملاحظة أولًا."));return}const id=$("note-id").value,now=v7Now(),existing=v7Notes.find(n=>n.id===id);const item={id:id||"note-"+Date.now(),title:title||v7Text("Untitled note","ملاحظة بدون عنوان"),content,recipeId:$("note-recipe").value||null,category:$("note-category").value,createdAt:existing?.createdAt||now,updatedAt:now,pinned:existing?.pinned||false};if(existing)Object.assign(existing,item);else v7Notes.unshift(item);save(v7NotesKey,v7Notes);v7ResetNoteForm();v7RenderNotes();toast(v7Text("Note saved on this device","تم حفظ الملاحظة على هذا الجهاز"))});
+
+function v7SaveNoteDraft(){
+ const draft={id:$("note-id").value,title:$("note-title").value,recipeId:$("note-recipe").value,category:$("note-category").value,rating:$("note-rating").value,content:$("note-content").value};
+ localStorage.setItem("sfa-note-draft",JSON.stringify(draft));
+}
+["note-title","note-recipe","note-category","note-rating","note-content"].forEach(id=>$(id).addEventListener("input",v7SaveNoteDraft));
+const v7SavedDraft=safeRead("sfa-note-draft",null);
+if(v7SavedDraft&&!$("note-id").value){$("note-title").value=v7SavedDraft.title||"";$("note-recipe").value=v7SavedDraft.recipeId||"";$("note-category").value=v7SavedDraft.category||"عام";$("note-rating").value=v7SavedDraft.rating||"";$("note-content").value=v7SavedDraft.content||""}
+
+ $("note-form").addEventListener("submit",e=>{e.preventDefault();const title=$("note-title").value.trim(),content=$("note-content").value.trim();if(!title&&!content){toast(v7Text("Write a title or note first.","اكتب عنوانًا أو محتوى للملاحظة أولًا."));return}const id=$("note-id").value,now=v7Now(),existing=v7Notes.find(n=>n.id===id);const item={id:id||"note-"+Date.now(),title:title||v7Text("Untitled note","ملاحظة بدون عنوان"),content,recipeId:$("note-recipe").value||null,category:$("note-category").value,rating:$("note-rating").value||"",createdAt:existing?.createdAt||now,updatedAt:now,pinned:existing?.pinned||false};if(existing)Object.assign(existing,item);else v7Notes.unshift(item);save(v7NotesKey,v7Notes);v7ResetNoteForm();v7RenderNotes();toast(v7Text("Note saved on this device","تم حفظ الملاحظة على هذا الجهاز"))});
  $("note-reset").addEventListener("click",v7ResetNoteForm);
  $("notes-search").addEventListener("input",v7RenderNotes);$("notes-filter").addEventListener("change",v7RenderNotes);
  $("notes-list").addEventListener("click",e=>{
   const edit=e.target.closest("[data-note-edit]"),pin=e.target.closest("[data-note-pin]"),del=e.target.closest("[data-note-delete]");
-  if(edit){const n=v7Notes.find(x=>x.id===edit.dataset.noteEdit);if(!n)return;$("note-id").value=n.id;$("note-title").value=n.title;$("note-content").value=n.content;$("note-recipe").value=n.recipeId||"";$("note-category").value=n.category||"عام";$("note-title").focus();return}
+  if(edit){const n=v7Notes.find(x=>x.id===edit.dataset.noteEdit);if(!n)return;$("note-id").value=n.id;$("note-title").value=n.title;$("note-content").value=n.content;$("note-recipe").value=n.recipeId||"";$("note-category").value=n.category||"عام";$("note-rating").value=n.rating||"";$("note-title").focus();return}
   if(pin){const n=v7Notes.find(x=>x.id===pin.dataset.notePin);if(n){n.pinned=!n.pinned;n.updatedAt=v7Now();save(v7NotesKey,v7Notes);v7RenderNotes()}return}
   if(del){v7Notes=v7Notes.filter(x=>x.id!==del.dataset.noteDelete);save(v7NotesKey,v7Notes);v7RenderNotes();toast(v7Text("Note deleted","تم حذف الملاحظة"))}
  });
@@ -484,7 +493,7 @@ v7ImportClone.addEventListener("change",async e=>{
  e.target.value="";
 });
 Object.assign(EN_TEXT,{
- "مساعد الطعام الذكي":"Smart Food Assistant","ملاحظاتي":"My notes","عربي":"Arabic","العربية":"Arabic","تحدث":"Speak",
+ "مساعد الطعام الذكي":"Smart Food Assistant","تقييم الوصفة (اختياري)":"Recipe rating (optional)","بدون تقييم":"Not rated","ملاحظاتي":"My notes","عربي":"Arabic","العربية":"Arabic","تحدث":"Speak",
  "اكتشف وصفات متنوعة، واستفد من المكونات الموجودة عندك، ونظّم وجبات الأسبوع بسهولة.":"Discover recipes, make use of the ingredients you have and organize your weekly meals with ease.",
  "✦ وصفات جديدة كل يوم":"✦ New recipes every day","✦ أفكار ذكية من مكونات مطبخك":"✦ Smart ideas from your kitchen ingredients","✦ مقادير مضبوطة لكل أفراد الأسرة":"✦ Portions for the whole family","✦ خطّط وجبات أسبوعك بسهولة":"✦ Plan your weekly meals with ease",
  "اكتشف وصفة جديدة كل يوم":"Discover a new recipe every day","أفكار متنوعة بمقادير واضحة وخطوات مفصلة":"Fresh ideas with clear quantities and detailed steps","ماذا يوجد في مطبخك؟":"What's in your kitchen?","حوّل المكونات المتاحة إلى وجبة لذيذة":"Turn available ingredients into a tasty meal","اضبط عدد الحصص بسهولة":"Adjust servings easily","المقادير تتغير تلقائيًا حسب عدد الأشخاص":"Quantities adjust automatically based on servings",
