@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102f29"><meta name="description" content="مساعد الطعام الذكي — وصفات ومطبخك ومساعدك اليومي.">
-<link rel="manifest" href="/smart-food-assistant/manifest.webmanifest?v=4"><link rel="stylesheet" href="/smart-food-assistant/styles.css?v=6">
+<link rel="manifest" href="/smart-food-assistant/manifest.webmanifest?v=4"><link rel="stylesheet" href="/smart-food-assistant/styles.css?v=7">
 <title>مساعد الطعام الذكي</title>
 </head>
 <body>
@@ -12,9 +12,10 @@
  <nav class="nav" aria-label="التنقل الرئيسي">
   <a href="#home" data-view="home">الرئيسية</a><a href="#recipes" data-view="recipes">الوصفات</a><a href="#kitchen" data-view="kitchen">ماذا في مطبخي؟</a>
   <button class="nav-favorites heart-only" id="open-favorites" aria-label="فتح المفضلة" title="المفضلة">♡ <b id="fav-count">0</b></button>
-  <a href="#planner" data-view="planner">مخطط الوجبات</a>
+  <a href="#planner" data-view="planner">مخطط الوجبات</a><a href="#notes" data-view="notes">ملاحظاتي</a>
  </nav>
  <a class="settings-shortcut" href="#settings" data-view="settings" aria-label="الإعدادات"><span>⚙</span><b>الإعدادات</b></a>
+ <div class="top-controls"><div class="language-control"><button id="language-toggle" class="top-icon-btn" type="button" aria-label="اختيار اللغة" aria-expanded="false"><span class="control-glyph">文</span><b id="language-current">عربي</b><span class="control-chevron">⌄</span></button><div id="language-menu" class="language-menu" hidden><button type="button" data-language="ar">🇪🇬 <span>العربية</span></button><button type="button" data-language="en">🇬🇧 <span>English</span></button></div></div><button id="global-voice" class="top-icon-btn voice-top-btn" type="button" aria-label="التحكم الصوتي"><span class="mic-glyph">🎙</span><b id="global-voice-label">تحدث</b></button></div>
 </header>
 <main id="app-main">
 <section class="view active" id="view-home">
@@ -60,7 +61,7 @@
 <div class="settings-heading"><div><span class="eyebrow">PERSONALIZE YOUR EXPERIENCE</span><h1>خلّي التطبيق على ذوقك</h1><p>كل تفصيلة تقدر تتحكم فيها علشان تجربتك تبقى أسهل وأجمل.</p></div><span class="settings-orb">⚙</span></div>
 <div class="settings-grid">
 <section class="settings-card"><h2>🎨 المظهر والتصميم</h2>
-<label class="setting-row"><span><b>الوضع الداكن</b><small>ألوان مريحة في الإضاءة المنخفضة</small></span><input type="checkbox" id="dark-mode"></label>
+<label class="setting-row"><span><b>الوضع الداكن</b><small>لوحة داكنة جديدة بدرجات أخضر فحمي</small></span><input type="checkbox" id="dark-mode"></label><label class="setting-row"><span><b>لون التطبيق</b><small>اختر اللون الأساسي الذي يظهر في الأزرار والعناصر</small></span><select id="accent-palette"><option value="forest">أخضر الغابة</option><option value="ocean">أزرق المحيط</option><option value="plum">موف هادئ</option><option value="terracotta">طوبي دافئ</option><option value="teal">تركواز</option><option value="rose">وردي</option><option value="amber">ذهبي</option></select></label>
 <label class="setting-row"><span><b>تقليل الحركة</b><small>إيقاف الحركات والانتقالات الزائدة</small></span><input type="checkbox" id="reduce-motion"></label>
 <label class="setting-row"><span><b>حجم الخط</b><small>تكبير النصوص</small></span><select id="font-size"><option value="normal">عادي</option><option value="large">كبير</option><option value="larger">أكبر</option></select></label></section>
 <section class="settings-card"><h2>🔊 الصوت واللغة</h2>
@@ -70,6 +71,7 @@
 <section class="settings-card"><h2>💾 البيانات والخصوصية</h2><p class="muted">المفضلة وخطة الوجبات والإعدادات محفوظة على هذا الجهاز.</p><button class="outline-btn" id="export-data">تصدير نسخة احتياطية</button><label class="outline-btn import-label">استيراد نسخة احتياطية<input type="file" id="import-data" accept="application/json"></label></section>
 <section class="settings-card"><h2>ℹ️ عن التطبيق</h2><p>مساعد الطعام الذكي يساعدك على اكتشاف الوصفات وتنظيم الوجبات وحساب المقادير. المساعد الحالي يعتمد على مكتبة محلية وليس خدمة ذكاء اصطناعي متصلة.</p><span class="version-label">الإصدار التجريبي 0.4</span></section>
 </div></section>
+<section class="view" id="view-notes"><div class="page-heading"><span class="eyebrow">مساحتك الخاصة</span><h1>ملاحظاتي</h1><p>احفظ أفكارك وتعديلاتك وملاحظات المطبخ في مكان واحد.</p></div><div class="notes-layout"><form id="note-form" class="tool-panel note-editor"><input type="hidden" id="note-id"><label class="field-label" for="note-title">عنوان الملاحظة</label><input id="note-title" maxlength="90" placeholder="مثلاً: تعديل وصفة الكشري"><label class="field-label" for="note-recipe">الوصفة المرتبطة</label><select id="note-recipe"><option value="">ملاحظة عامة</option></select><label class="field-label" for="note-category">التصنيف</label><select id="note-category"><option value="عام">عام</option><option value="وصفات">وصفات</option><option value="مكونات">مكونات ومشتريات</option><option value="أفكار">أفكار وتجارب</option></select><label class="field-label" for="note-content">المحتوى</label><textarea id="note-content" rows="6" placeholder="اكتب ملاحظتك هنا..."></textarea><div class="note-actions"><button class="primary-btn" type="submit">حفظ الملاحظة</button><button class="outline-btn" type="button" id="note-reset">ملاحظة جديدة</button></div><small class="muted">يتم الحفظ على هذا الجهاز تلقائيًا عند الضغط على حفظ. صدّر نسخة احتياطية للاحتفاظ بها عند تغيير الجهاز.</small></form><div class="notes-list-panel"><div class="notes-toolbar"><input id="notes-search" type="search" placeholder="ابحث في ملاحظاتك..."><select id="notes-filter"><option value="">كل التصنيفات</option><option value="عام">عام</option><option value="وصفات">وصفات</option><option value="مكونات">مكونات ومشتريات</option><option value="أفكار">أفكار وتجارب</option></select></div><div id="notes-list" class="notes-list"></div></div></div></section>
 <section class="view" id="view-recipe">
  <button class="back-btn" id="back-recipes">→ الرجوع للوصفات</button><div id="recipe-page"></div>
 </section>
@@ -83,6 +85,6 @@
 <form id="assistant-form" class="assistant-compose"><input id="assistant-input" placeholder="مثلاً: أطبخ إيه بالمكونات دي؟" autocomplete="off"><button type="button" id="voice-input" class="icon-btn" aria-label="تسجيل صوتي">🎙️</button><button class="primary-btn" type="submit">إرسال</button></form>
 <p class="assistant-note">المساعد الحالي يقترح من مكتبة الوصفات المحلية.</p></section></aside>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="/smart-food-assistant/app.js?v=6" defer></script>
-<script>if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/smart-food-assistant/sw.js?v=6').catch(()=>{}));</script>
+<script src="/smart-food-assistant/app.js?v=7" defer></script>
+<script>if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/smart-food-assistant/sw.js?v=7').catch(()=>{}));</script>
 </body></html>
