@@ -326,6 +326,7 @@ function v7HandleAssistant(value){
 const oldAssistantForm=$("assistant-form"),newAssistantForm=oldAssistantForm.cloneNode(true);
 oldAssistantForm.replaceWith(newAssistantForm);
 newAssistantForm.addEventListener("submit",e=>{e.preventDefault();const input=$("assistant-input"),value=input.value.trim();if(!value)return;v7AddAssistantMessage(value,"user");v7HandleAssistant(value);input.value=""});
+$("voice-input").addEventListener("click",()=>voiceToField("assistant-input","voice-input"));
 $("find-recipes").removeEventListener?.("click",findKitchen);
 $("find-recipes").addEventListener("click",findKitchen);
 $("ingredients").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();findKitchen()}});
@@ -425,6 +426,31 @@ function v7StartGlobalVoice(){
  }catch{v7StopGlobalVoice();toast(v7Text("Could not start the microphone.","تعذر تشغيل الميكروفون."))}
 }
 $("global-voice").addEventListener("click",v7StartGlobalVoice);
+
+/* Include the dedicated notes collection in portable backups. */
+const v7ExportButton=$("export-data"),v7ExportClone=v7ExportButton.cloneNode(true);v7ExportButton.replaceWith(v7ExportClone);
+v7ExportClone.addEventListener("click",()=>{
+ const blob=new Blob([JSON.stringify({favorites:favorites,plans:plans,settings:settings,notes:v7Notes,version:7},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="smart-food-assistant-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+const v7ImportInput=$("import-data"),v7ImportClone=v7ImportInput.cloneNode(true);v7ImportInput.replaceWith(v7ImportClone);
+v7ImportClone.addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  const d=JSON.parse(await file.text());
+  if(!d||typeof d!=="object")throw new Error("invalid backup");
+  favorites=Array.isArray(d.favorites)?d.favorites:favorites;
+  plans=Array.isArray(d.plans)?d.plans:plans;
+  settings=Object.assign(settings,d.settings||{});
+  if(Array.isArray(d.notes))v7Notes=d.notes;
+  save("sfa-favorites",favorites);save("sfa-meal-plan",plans);save("sfa-settings",settings);save(v7NotesKey,v7Notes);
+  applySettings();if(settings.appLanguage)applyAppLanguage();v7UpdateHeaderLanguage();renderFavorites();renderHome();renderPlanner();renderRecipes();v7RenderNotes();
+  toast(v7Text("Backup restored successfully","تم استيراد النسخة الاحتياطية بنجاح"));
+ }catch(err){toast(v7Text("This backup file is invalid","ملف النسخة الاحتياطية غير صالح"))}
+ e.target.value="";
+});
+Object.assign(EN_TEXT,{"عام":"General","وصفات":"Recipes","مكونات":"Ingredients","مكونات ومشتريات":"Ingredients & shopping","أفكار":"Ideas","ملاحظة عامة":"General note","ملاحظة بدون عنوان":"Untitled note","تحدث":"Speak","بيسمعك…":"Listening…","مساحة خاصة":"Private space","مكونات متاحة":"Available ingredients"});
+
 /* Voice commands can be handed to the assistant from the global microphone. */
 const priorHashHandler=window.onhashchange;
 window.addEventListener("hashchange",()=>{if(location.hash==="#notes")v7RenderNotes()});
