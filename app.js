@@ -126,7 +126,110 @@ $("export-data").addEventListener("click",()=>{const blob=new Blob([JSON.stringi
 $("import-data").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());favorites=Array.isArray(d.favorites)?d.favorites:[];plans=Array.isArray(d.plans)?d.plans:[];settings=Object.assign(settings,d.settings||{});save("sfa-favorites",favorites);save("sfa-meal-plan",plans);saveSettings();renderFavorites();renderHome();renderPlanner();renderRecipes();toast("تم استيراد النسخة الاحتياطية")}catch(err){toast("ملف النسخة الاحتياطية غير صالح")}e.target.value=""});
 
 window.addEventListener("hashchange",()=>{const hash=location.hash.slice(1);if(hash.startsWith("recipe/")){const id=Number(hash.split("/")[1]);const r=recipes.find(x=>x.id===id);if(r){currentRecipe=r;currentServings=(r.id===7?4:2);renderRecipePage(r);showView("recipe")}}else if(hash){const name=hash.split("/")[0];if(["home","recipes","kitchen","planner","settings"].includes(name))showView(name)}});
-renderRecipes();renderFavorites();renderHome();renderPlanner();applySettings();
+
+/* v6 cooking experience, voice controls, language and stable assistant launcher */
+let cookRecognition=null, cookTimerHandle=null, cookTimerEnd=0;
+const originalRenderRecipePage=renderRecipePage;
+renderRecipePage=function(r){
+  originalRenderRecipePage(r);
+  const mode=$("cook-mode");
+  if(mode){
+    mode.innerHTML='<div class="cook-mode-top"><span class="cook-mode-kicker">👨‍🍳 وضع الطبخ التفاعلي</span><button id="cook-show-full" class="cook-small-btn">عرض الوصفة كاملة</button></div><div class="cook-step-card"><small id="cook-progress"></small><p id="cook-step-text"></p></div><div class="cook-controls"><button id="cook-prev">السابق</button><button id="cook-next">التالي</button><button id="cook-speak">🔊 اقرأ الخطوة</button><button id="cook-repeat">↻ إعادة</button></div><div class="cook-voice-row"><button id="cook-voice" class="outline-btn">🎙️ الأوامر الصوتية</button><span id="cook-voice-status">قل: التالي، السابق، كرر الخطوة</span></div><div class="cook-tools"><label>مؤقت الخطوة (دقائق) <input id="step-timer-minutes" type="number" min="1" max="180" placeholder="اختياري"></label><button id="start-step-timer" class="outline-btn">ابدأ المؤقت</button><b id="step-timer-display"></b><button id="cook-shopping" class="outline-btn">🛒 قائمة التسوق</button></div>';
+  }
+  const savedStep=safeRead("sfa-cook-step-"+r.id,0);
+  cookStep=Math.max(0,Math.min(r.steps.length-1,Number(savedStep)||0));
+};
+function stopCookRecognition(){if(cookRecognition){try{cookRecognition.stop()}catch{}cookRecognition=null}const b=$("cook-voice");if(b)b.classList.remove("recording")}
+function speakCurrentStep(){if(!currentRecipe)return;if(!("speechSynthesis"in window)){toast("القراءة الصوتية غير مدعومة في هذا المتصفح");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(currentRecipe.steps[cookStep]);u.lang=settings.appLanguage==="en"?"en-US":(settings.voiceLanguage||"ar-EG");speechSynthesis.speak(u)}
+function changeCookStep(delta){if(!currentRecipe)return;cookStep=Math.max(0,Math.min(currentRecipe.steps.length-1,cookStep+delta));save("sfa-cook-step-"+currentRecipe.id,cookStep);updateCookMode();if(settings.readStepsAloud)speakCurrentStep()}
+function handleCookVoice(text){
+ const q=normalizeFood(text).toLowerCase();
+ if(/التالي|الخطوه التاليه|الخطوة التالية|next step|next/.test(q)){changeCookStep(1);return "انتقلت للخطوة التالية."}
+ if(/السابق|الخطوه السابقه|الخطوة السابقة|previous step|go back|back/.test(q)){changeCookStep(-1);return "رجعنا للخطوة السابقة."}
+ if(/كرر|اعاده|اعد الخطوه|repeat|again/.test(q)){speakCurrentStep();return "بعيد قراءة الخطوة الحالية."}
+ if(/اقرا|اقرأ|اقرأ الخطوه|read step|read it/.test(q)){speakCurrentStep();return "بقرأ الخطوة الحالية."}
+ if(/الوصفه كامله|عرض الوصفه|كامل|full recipe|show recipe/.test(q)){showFullRecipe();return "عرضت الوصفة كاملة."}
+ if(/انهاء|اغلاق|exit|finish/.test(q)){ $("cook-mode").hidden=true;stopCookRecognition();return "تم إنهاء وضع الطبخ."}
+ return "لم أفهم الأمر. جرّب: التالي، السابق، كرر الخطوة، اقرأ الخطوة، أو اعرض الوصفة كاملة.";
+}
+function startCookVoice(){
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition){toast("الأوامر الصوتية غير مدعومة في هذا المتصفح. استخدم Chrome واسمح بالميكروفون.");return}
+ stopCookRecognition();
+ try{
+  cookRecognition=new Recognition();cookRecognition.lang=settings.appLanguage==="en"?"en-US":(settings.voiceLanguage||"ar-EG");cookRecognition.interimResults=false;cookRecognition.maxAlternatives=1;
+  cookRecognition.onresult=e=>{const spoken=e.results[0][0].transcript;const reply=handleCookVoice(spoken);$("cook-voice-status").textContent=spoken+" — "+reply};
+  cookRecognition.onerror=e=>{$("cook-voice-status").textContent=e.error==="not-allowed"?"اسمح باستخدام الميكروفون من إعدادات الموقع.":"لم يتم التقاط الأمر، حاول مرة أخرى."};
+  cookRecognition.onend=()=>{const b=$("cook-voice");if(b)b.classList.remove("recording");cookRecognition=null};
+  cookRecognition.start();$("cook-voice").classList.add("recording");$("cook-voice-status").textContent="استمع الآن… قل الأمر بوضوح.";
+ }catch{$("cook-voice-status").textContent="تعذر تشغيل الميكروفون."}
+}
+function showFullRecipe(){if($("cook-mode"))$("cook-mode").hidden=true;const content=document.querySelector(".recipe-content-grid");if(content){content.scrollIntoView({behavior:"smooth",block:"start"});content.classList.add("full-recipe-focus");setTimeout(()=>content.classList.remove("full-recipe-focus"),1200)}stopCookRecognition()}
+function createShoppingList(){
+ if(!currentRecipe)return;
+ const list=currentRecipe.ingredients.map(x=>"<li>"+esc(x)+"</li>").join("");
+ let d=$("shopping-dialog");if(!d){d=document.createElement("dialog");d.id="shopping-dialog";d.className="favorites-dialog";document.body.appendChild(d)}
+ d.innerHTML='<div class="dialog-head"><div><span class="eyebrow">قائمة المشتريات</span><h2>مكونات '+esc(currentRecipe.name)+'</h2></div><button class="dialog-close" id="shopping-close">×</button></div><ul class="shopping-list">'+list+'</ul><button class="primary-btn" id="shopping-copy">نسخ القائمة</button>';
+ d.showModal();$("shopping-close").onclick=()=>d.close();$("shopping-copy").onclick=()=>{const t=currentRecipe.ingredients.join("\n");if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>toast("تم نسخ قائمة المكونات")).catch(()=>toast("تعذر النسخ على هذا المتصفح"));else toast("النسخ غير مدعوم هنا")};
+}
+function startStepTimer(){
+ const n=Number($("step-timer-minutes")?.value);if(!n||n<1||n>180){toast("اكتب مدة من دقيقة إلى 180 دقيقة");return}
+ clearInterval(cookTimerHandle);cookTimerEnd=Date.now()+n*60000;
+ const tick=()=>{const left=Math.max(0,cookTimerEnd-Date.now()),m=Math.floor(left/60000),s=Math.floor(left%60000/1000);$("step-timer-display").textContent=m+":"+String(s).padStart(2,"0");if(!left){clearInterval(cookTimerHandle);$("step-timer-display").textContent="انتهى الوقت!";toast("انتهى مؤقت الخطوة")}};
+ tick();cookTimerHandle=setInterval(tick,1000);
+}
+function voiceToField(targetId,buttonId){
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition){toast("الإدخال الصوتي غير مدعوم. جرّب Chrome على Android.");return}
+ try{const rec=new Recognition();rec.lang=settings.appLanguage==="en"?"en-US":(settings.voiceLanguage||"ar-EG");rec.interimResults=true;buttonId&&$(buttonId).classList.add("recording");rec.onresult=e=>{$(targetId).value=Array.from(e.results).map(x=>x[0].transcript).join(" ")};rec.onerror=()=>toast("تعذر التقاط الصوت. راجع إذن الميكروفون.");rec.onend=()=>buttonId&&$(buttonId).classList.remove("recording");rec.start();toast("اتكلم الآن…")}catch{toast("تعذر تشغيل الميكروفون")}
+}
+const EN_TEXT={
+"الرئيسية":"Home","الوصفات":"Recipes","ماذا في مطبخي؟":"What's in my kitchen?","مخطط الوجبات":"Meal planner","الإعدادات":"Settings","اكتشف وصفات جديدة":"Discover recipes","مكتبة المطبخ":"Recipe library","ابحث عن وصفة أو مكوّن...":"Search recipes or ingredients...","كل الوصفات":"All recipes","اعرض الوصفات المناسبة":"Find matching recipes","المكونات المتوفرة":"Available ingredients","مثال: بيض، طماطم، بطاطس، جبنة":"e.g. eggs, tomatoes, potatoes, cheese","نظّم أسبوعك":"Plan your week","خلّي التطبيق على ذوقك":"Make the app yours","المظهر والتصميم":"Appearance","الوضع الداكن":"Dark mode","ألوان مريحة في الإضاءة المنخفضة":"Comfortable colors in low light","تقليل الحركة":"Reduce motion","إيقاف الحركات والانتقالات الزائدة":"Reduce animations and transitions","حجم الخط":"Font size","عادي":"Normal","كبير":"Large","أكبر":"Larger","الصوت واللغة":"Sound & language","لغة التطبيق":"App language","العربية أو English":"Arabic or English","أصوات التفاعل":"Interface sounds","لغة التسجيل الصوتي":"Voice input language","البيانات والخصوصية":"Data & privacy","تصدير نسخة احتياطية":"Export backup","استيراد نسخة احتياطية":"Import backup","عن التطبيق":"About the app","وصفات تستحق التجربة":"Recipes worth trying","عرض كل الوصفات ←":"View all recipes →","ابدأ وضع الطهي":"Start cooking mode","الخطوة السابقة":"Previous step","الخطوة التالية":"Next step","إنهاء وضع الطهي":"Exit cooking mode","أضف للمفضلة":"Add to favorites","الوصفات المفضلة":"Favorites","الرجوع للوصفات":"Back to recipes","فطور":"Breakfast","غداء":"Lunch","سلطات":"Salads","حلويات":"Desserts","شوربات":"Soups","سهل":"Easy","متوسط":"Medium"
+};
+const EN_RECIPE={
+1:{name:"Egg Shakshuka",category:"Breakfast",level:"Easy",desc:"Eggs simmered with tomatoes and green pepper in an eastern-style sauce.",ingredients:["Eggs","Tomatoes","Green pepper","Onion","Oil","Salt","Black pepper"],steps:["Wash and dry the tomatoes, pepper and onion, then dice them into small, even pieces.","Heat the oil in a wide pan over medium heat. Add the onion and cook for 2–3 minutes until softened.","Add the green pepper and cook for one minute. Add the tomatoes and cook for 4–5 minutes, stirring until softened.","Season with salt and black pepper. If the tomatoes are not juicy, add one or two tablespoons of water.","Make small spaces in the tomato mixture and carefully crack an egg into each space.","Cover the pan and cook over low heat until the eggs reach your preferred doneness. Serve hot."]},
+2:{name:"Tomato Pasta",category:"Lunch",level:"Easy",desc:"A quick homemade meal with tomato sauce.",ingredients:["Pasta","Tomatoes","Garlic","Oil","Salt","Cumin"],steps:["Bring a large pot of water to a boil. Add salt and pasta, stirring at first so it does not stick.","Cook the pasta according to the package directions. Taste a piece to check that it is tender but firm.","Meanwhile, heat oil in another pan. Add chopped garlic and stir briefly until fragrant without browning.","Add chopped or grated tomatoes, cumin and salt. Simmer for 8–10 minutes until the sauce thickens.","Save half a cup of pasta water, drain the pasta and add it to the sauce.","Toss over low heat for one or two minutes. Add a little pasta water if needed, then serve."]},
+3:{name:"Green Salad",category:"Salads",level:"Easy",desc:"A refreshing salad made with fresh vegetables.",ingredients:["Cucumber","Tomatoes","Lettuce","Lemon","Salt"],steps:["Separate the lettuce leaves and remove damaged ones. Wash the lettuce, cucumber and tomatoes under running water.","Dry the vegetables with a clean towel or in a colander so the salad does not become watery.","Slice or dice the cucumber, cut the tomatoes into medium pieces and tear the lettuce into bite-sized pieces.","Place the vegetables in a large bowl and toss gently.","Squeeze the lemon into a small bowl, add salt and stir until the salt dissolves.","Add the dressing just before serving, toss once more and serve chilled."]},
+4:{name:"Oven-Roasted Potatoes",category:"Lunch",level:"Easy",desc:"Seasoned potato pieces roasted until golden.",ingredients:["Potatoes","Olive oil","Paprika","Garlic","Salt"],steps:["Preheat the oven to 200°C and prepare a wide baking tray, optionally lined with baking paper.","Wash the potatoes, peel if desired, and cut into evenly sized cubes or wedges.","Dry the potato pieces with a clean towel; removing excess moisture helps them brown.","In a large bowl, toss the potatoes with olive oil, paprika, garlic and salt.","Spread the potatoes in a single layer with a little space between pieces. Do not overcrowd the tray.","Bake for about 25–30 minutes, turning halfway, until golden and tender inside."]},
+5:{name:"Pancakes",category:"Desserts",level:"Medium",desc:"Fluffy pancakes for breakfast or dessert.",ingredients:["Flour","Egg","Milk","Sugar","Baking powder"],steps:["Sift the flour into a bowl. Add the sugar and baking powder, then mix the dry ingredients.","In another bowl, whisk the egg and milk together, then pour into the dry ingredients.","Whisk until most dry flour disappears. Do not overmix; a few small lumps are fine.","Let the batter rest for about 5 minutes. Heat a non-stick pan over medium-low heat.","Lightly grease the pan and pour about a quarter cup of batter for each pancake.","When bubbles appear and the edges set, flip and cook the other side until golden. Repeat with the remaining batter."]},
+6:{name:"Lentil Soup",category:"Soups",level:"Easy",desc:"A warm, filling soup made with simple ingredients.",ingredients:["Lentils","Carrot","Onion","Garlic","Cumin","Water","Salt"],steps:["Rinse the yellow lentils in a strainer and remove any debris.","Peel the carrot, onion and garlic, then cut them into medium pieces.","Put the lentils and vegetables in a pot. Add enough water to cover them, leaving room at the top.","Bring to a boil, then lower the heat, partially cover and simmer for about 20 minutes until tender.","Let the soup cool slightly, then blend until smooth. Add hot water gradually if it is too thick.","Return to low heat, add cumin and salt, adjust the seasoning, stir for one or two minutes and serve hot."]},
+7:{name:"Egyptian Koshari",category:"Lunch",level:"Medium",desc:"Egyptian koshari with rice, pasta, vermicelli, chickpeas and lentils, served with tomato sauce and crispy onions.",ingredients:["Rice","Pasta","Vermicelli","Cooked chickpeas","Brown lentils","Onion","Tomatoes","Garlic","Vinegar","Oil","Cumin","Ground coriander","Salt","Chili"],steps:["Rinse the brown lentils and simmer in water until tender but still holding their shape. Drain and reserve a little cooking water.","Rinse the rice. Toast half the vermicelli in a little oil until golden, add the rice and stir for one minute. Add hot water and salt, then cook covered over low heat until tender.","Boil the pasta in salted water according to the package directions. Drain and toss with a few drops of oil to prevent sticking.","Slice the onion thinly and fry until crisp and deep golden. Drain on paper towel.","Prepare the tomato sauce by cooking tomatoes with garlic and seasoning until thick. Prepare the vinegar-garlic dressing separately.","Cook the remaining vermicelli until golden. Assemble rice, lentils, pasta and chickpeas in layers, then add sauce and crispy onions."]}
+};
+const originalRecipeValues=recipes.map(r=>({id:r.id,name:r.name,category:r.category,level:r.level,desc:r.desc,ingredients:[...r.ingredients],steps:[...r.steps]}));
+function applyAppLanguage(){
+ const lang=settings.appLanguage||"ar",english=lang==="en";
+ document.documentElement.lang=english?"en":"ar";document.documentElement.dir=english?"ltr":"rtl";document.body.classList.toggle("english-ui",english);
+ $("app-language").value=lang;
+ const dict=english?EN_TEXT:null;
+ const walk=node=>{if(node.nodeType===Node.TEXT_NODE){const raw=node.nodeValue.trim();if(dict&&dict[raw])node.nodeValue=node.nodeValue.replace(raw,dict[raw]);else if(!dict){for(const [ar,en] of Object.entries(EN_TEXT))if(node.nodeValue.includes(en))node.nodeValue=node.nodeValue.replace(en,ar)}}else if(node.nodeType===Node.ELEMENT_NODE&&!["SCRIPT","STYLE","TEXTAREA","INPUT"].includes(node.tagName)){for(const child of node.childNodes)walk(child)}};
+ // Restore Arabic baseline by refreshing views before translating, so language switching is reversible.
+ if(!english){recipes.forEach((r,i)=>Object.assign(r,originalRecipeValues[i]));renderRecipes();renderHome();renderPlanner();if(currentRecipe)renderRecipePage(currentRecipe)}
+ else {recipes.forEach(r=>{const e=EN_RECIPE[r.id];if(e)Object.assign(r,e)});renderRecipes();renderHome();renderPlanner();if(currentRecipe){currentRecipe=recipes.find(x=>x.id===currentRecipe.id);renderRecipePage(currentRecipe)}}
+ document.querySelectorAll("body *").forEach(el=>{if(el.children.length===0){const raw=el.textContent.trim();if(dict&&dict[raw])el.textContent=dict[raw]}});
+ document.querySelectorAll("[placeholder]").forEach(el=>{if(english){const v=el.getAttribute("placeholder");if(EN_TEXT[v])el.setAttribute("placeholder",EN_TEXT[v])}});
+ const nav=document.querySelector(".nav");if(nav)nav.setAttribute("aria-label",english?"Main navigation":"التنقل الرئيسي");
+}
+const observer=new MutationObserver(()=>{if(settings.appLanguage==="en"){document.querySelectorAll("body *").forEach(el=>{if(el.children.length===0){const v=el.textContent.trim();if(EN_TEXT[v])el.textContent=EN_TEXT[v]}})}});
+observer.observe(document.body,{childList:true,subtree:true});
+$("app-language").addEventListener("change",e=>{settings.appLanguage=e.target.value;save("sfa-settings",settings);applyAppLanguage();applySettings();toast(settings.appLanguage==="en"?"Language changed to English":"تم تغيير لغة التطبيق إلى العربية")});
+$("kitchen-voice").addEventListener("click",()=>voiceToField("ingredients","kitchen-voice"));
+$("search-voice").addEventListener("click",()=>voiceToField("search","search-voice"));
+$("recipe-page").addEventListener("click",e=>{
+ if(e.target.id==="cook-prev")changeCookStep(-1);
+ if(e.target.id==="cook-next"){if(cookStep<currentRecipe.steps.length-1)changeCookStep(1);else{$("cook-mode").hidden=true;stopCookRecognition();toast("أحسنت! انتهيت من خطوات الوصفة")}}
+ if(e.target.id==="cook-speak"||e.target.id==="cook-repeat")speakCurrentStep();
+ if(e.target.id==="cook-voice")startCookVoice();
+ if(e.target.id==="cook-show-full")showFullRecipe();
+ if(e.target.id==="cook-shopping")createShoppingList();
+ if(e.target.id==="start-step-timer")startStepTimer();
+ if(e.target.id==="start-cooking"){const mode=$("cook-mode");mode.hidden=false;const content=document.querySelector(".recipe-content-grid");if(content)content.hidden=true;updateCookMode();mode.scrollIntoView({behavior:"smooth",block:"center"})}
+ if(e.target.id==="cook-exit"){stopCookRecognition();$("cook-mode").hidden=true;const content=document.querySelector(".recipe-content-grid");if(content)content.hidden=false}
+});
+const oldUpdateCookMode=updateCookMode;
+updateCookMode=function(){oldUpdateCookMode();if(currentRecipe){$("cook-step-text").textContent=currentRecipe.steps[cookStep];$("cook-progress").textContent=(settings.appLanguage==="en"?"Step ":"الخطوة ")+(cookStep+1)+(settings.appLanguage==="en"?" of ":" من ")+currentRecipe.steps.length;$("cook-prev").disabled=cookStep===0;$("cook-next").textContent=cookStep===currentRecipe.steps.length-1?(settings.appLanguage==="en"?"Finish":"إنهاء"):(settings.appLanguage==="en"?"Next":"التالي")}};
+applySettings();settings.appLanguage=settings.appLanguage||"ar";applyAppLanguage();
+
+renderRecipes();renderFavorites();renderHome();renderPlanner();applySettings();applyAppLanguage();
 let heroSlideIndex=0;
 setInterval(()=>{const slides=[...document.querySelectorAll(".hero-slide")];if(slides.length){slides[heroSlideIndex].classList.remove("active");heroSlideIndex=(heroSlideIndex+1)%slides.length;slides[heroSlideIndex].classList.add("active")}},6000);
 let promoIndex=0;setInterval(()=>{const items=[...document.querySelectorAll(".promo-item")];if(items.length){items[promoIndex].classList.remove("active");promoIndex=(promoIndex+1)%items.length;items[promoIndex].classList.add("active")}},5000);
