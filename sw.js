@@ -32,7 +32,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) return;
 
-  const isAppFile = /\\.(html|css|js|webmanifest)$/.test(url.pathname);
+  const isAppFile = [".html", ".css", ".js", ".webmanifest"].some(ext => url.pathname.endsWith(ext));
   if (!isAppFile) return;
 
   event.respondWith(
