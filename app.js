@@ -157,10 +157,10 @@ function handleCookVoice(text){
 function startCookVoice(){
  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!Recognition){toast("الأوامر الصوتية غير مدعومة في هذا المتصفح. استخدم Chrome واسمح بالميكروفون.");return}
- stopCookRecognition();
+ if(cookRecognition){stopCookRecognition();$("cook-voice-status").textContent="تم إيقاف الأوامر الصوتية";return}
  try{
   cookRecognition=new Recognition();cookRecognition.lang=settings.appLanguage==="en"?"en-US":(settings.voiceLanguage||"ar-EG");cookRecognition.interimResults=false;cookRecognition.continuous=true;cookRecognition.maxAlternatives=1;
-  cookRecognition.onresult=e=>{const spoken=e.results[0][0].transcript;const reply=handleCookVoice(spoken);$("cook-voice-status").textContent=spoken+" — "+reply};
+  cookRecognition.onresult=e=>{const spoken=e.results[e.results.length-1][0].transcript;const reply=handleCookVoice(spoken);$("cook-voice-status").textContent=spoken+" — "+reply};
   cookRecognition.onerror=e=>{$("cook-voice-status").textContent=e.error==="not-allowed"?"اسمح باستخدام الميكروفون من إعدادات الموقع.":"لم يتم التقاط الأمر، حاول مرة أخرى."};
   cookRecognition.onend=()=>{const b=$("cook-voice");if(b)b.classList.remove("recording");cookRecognition=null};
   cookRecognition.start();$("cook-voice").classList.add("recording");$("cook-voice-status").textContent="استمع الآن… قل الأمر بوضوح.";
