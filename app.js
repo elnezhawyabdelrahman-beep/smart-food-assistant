@@ -314,6 +314,11 @@ findKitchen=function(){
 function v7AddAssistantMessage(value,type){
  const node=document.createElement("div");node.className="message "+type;node.textContent=value;$("assistant-messages").appendChild(node);$("assistant-messages").scrollTop=$("assistant-messages").scrollHeight;return node;
 }
+
+function v7RenderSimpleRecipeCards(target,list,kind){
+ target.innerHTML=list.map(r=>'<article class="assistant-match-card"><b>'+esc(r.name)+'</b><small>'+(kind==="quick"?r.time+" "+v7Text("minutes","دقيقة")+" · ":"")+esc(r.category)+" · "+esc(r.level)+'</small><button type="button" data-open="'+r.id+'">'+v7Text("Open recipe","عرض الوصفة")+'</button></article>').join("");
+}
+
 function v7HandleAssistant(value){
  const q=v7Normalize(value), results=v7MatchIngredients(value);
  if(results.length && (detectIngredients(value).length||/رز|ارز|مكرونه|مكرونة|طماطم|بطاطس|بيض|دقيق|pasta|tomato|potato|egg|rice|ingredients/.test(q))){
@@ -324,12 +329,12 @@ function v7HandleAssistant(value){
   const quick=recipes.filter(r=>r.time<=20).sort((a,b)=>a.time-b.time);
   v7AddAssistantMessage(v7Text("Here are the quickest recipes in the library:","دي أسرع الوصفات الموجودة في المكتبة:"),"bot");
   const box=document.createElement("div");box.className="assistant-match-list";$("assistant-messages").appendChild(box);
-  v7RenderMatchCards(box,quick.map(recipe=>({recipe,matched:[],missing:recipe.ingredients,score:0})),true);return;
+  v7RenderSimpleRecipeCards(box,quick,"quick");return;
  }
  if(/فطور|غداء|عشاء|حلويات|حلو|breakfast|lunch|dinner|dessert/.test(q)){
   const key=/فطور|breakfast/.test(q)?"فطور":/حلويات|حلو|dessert/.test(q)?"حلويات":/عشاء|dinner/.test(q)?"عشاء":"غداء";
   const categoryRecipes=recipes.filter(r=>r.category===key||(settings.appLanguage==="en"&&r.category===(key==="فطور"?"Breakfast":key==="غداء"?"Lunch":key==="حلويات"?"Desserts":"Dinner")));
-  if(categoryRecipes.length){v7AddAssistantMessage(v7Text("Here are recipes for that meal:","دي الوصفات المناسبة للوجبة دي:"),"bot");const box=document.createElement("div");box.className="assistant-match-list";$("assistant-messages").appendChild(box);v7RenderMatchCards(box,categoryRecipes.map(recipe=>({recipe,matched:[],missing:recipe.ingredients,score:0})),true);return}
+  if(categoryRecipes.length){v7AddAssistantMessage(v7Text("Here are recipes for that meal:","دي الوصفات المناسبة للوجبة دي:"),"bot");const box=document.createElement("div");box.className="assistant-match-list";$("assistant-messages").appendChild(box);v7RenderSimpleRecipeCards(box,categoryRecipes,"category");return}
  }
  if(/بديل|استبدل|substitute|instead of/.test(q)){
   v7AddAssistantMessage(V7_LEGACY_ASSISTANT_REPLY(value),"bot");return;
@@ -485,8 +490,9 @@ const priorHashHandler=window.onhashchange;
 window.addEventListener("hashchange",()=>{if(location.hash==="#notes")v7RenderNotes()});
 /* Expand the English dictionary for the newly added interface and sync the header. */
 Object.assign(EN_TEXT,{
- "ملاحظاتي":"My notes","مساحتك الخاصة":"Your personal space","احفظ أفكارك وتعديلاتك وملاحظات المطبخ في مكان واحد.":"Save your ideas, recipe adjustments and kitchen notes in one place.","عنوان الملاحظة":"Note title","الوصفة المرتبطة":"Related recipe","ملاحظة عامة":"General note","التصنيف":"Category","مكونات ومشتريات":"Ingredients & shopping","أفكار وتجارب":"Ideas & experiments","المحتوى":"Content","اكتب ملاحظتك هنا...":"Write your note here...","حفظ الملاحظة":"Save note","ملاحظة جديدة":"New note","ابحث في ملاحظاتك...":"Search your notes...","كل التصنيفات":"All categories","لون التطبيق":"App accent color","اختر اللون الأساسي الذي يظهر في الأزرار والعناصر":"Choose the main color used for buttons and highlights","أخضر الغابة":"Forest green","أزرق المحيط":"Ocean blue","موف هادئ":"Soft plum","طوبي دافئ":"Warm terracotta","تركواز":"Teal","وردي":"Rose","ذهبي":"Amber","تحدث":"Speak","الاستماع":"Listening","التحكم الصوتي":"Voice control"
+ "ملاحظاتي":"My notes","العربية":"Arabic","الاستماع الآن…":"Listening now…","مساحتك الخاصة":"Your personal space","احفظ أفكارك وتعديلاتك وملاحظات المطبخ في مكان واحد.":"Save your ideas, recipe adjustments and kitchen notes in one place.","عنوان الملاحظة":"Note title","الوصفة المرتبطة":"Related recipe","ملاحظة عامة":"General note","التصنيف":"Category","مكونات ومشتريات":"Ingredients & shopping","أفكار وتجارب":"Ideas & experiments","المحتوى":"Content","اكتب ملاحظتك هنا...":"Write your note here...","حفظ الملاحظة":"Save note","ملاحظة جديدة":"New note","ابحث في ملاحظاتك...":"Search your notes...","كل التصنيفات":"All categories","لون التطبيق":"App accent color","اختر اللون الأساسي الذي يظهر في الأزرار والعناصر":"Choose the main color used for buttons and highlights","أخضر الغابة":"Forest green","أزرق المحيط":"Ocean blue","موف هادئ":"Soft plum","طوبي دافئ":"Warm terracotta","تركواز":"Teal","وردي":"Rose","ذهبي":"Amber","تحدث":"Speak","الاستماع":"Listening","التحكم الصوتي":"Voice control"
 });
 v7UpdateHeaderLanguage();
 if(settings.appLanguage==="en")applyAppLanguage();
+if(currentRecipe&&location.hash.startsWith("#recipe/"))renderRecipePage(currentRecipe);
 if(location.hash==="#notes")showView("notes");
