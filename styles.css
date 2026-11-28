@@ -175,3 +175,48 @@ body{background:#fbfcf9;color:var(--ink)}
 .dark-theme .recipe-overview-grid b{color:var(--green)}
 @media(max-width:650px){.recipe-overview-grid{grid-template-columns:1fr 1fr}.recipe-guide-grid{grid-template-columns:1fr}}
 @media(max-width:390px){.recipe-overview-grid{grid-template-columns:1fr}}
+
+/* v6 redesign: clear utility navigation, stable assistant button and cooking mode */
+.topbar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:22px}
+.nav{justify-content:center;flex-wrap:wrap}
+.settings-shortcut{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #e2ebe1;border-radius:14px;background:#fff;color:var(--green);text-decoration:none;font-size:12px;font-weight:900;box-shadow:0 5px 18px #173f350c;white-space:nowrap;transition:.2s}
+.settings-shortcut span{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:#eef5ed;font-size:17px}
+.settings-shortcut:hover{transform:translateY(-2px);background:#f3f8f1}
+.nav-favorites{order:99;margin-inline-start:12px;padding:8px 12px!important;background:#fff0f0!important;color:#d94d55!important;border:1px solid #ffe0e0!important;border-radius:13px!important}
+.search-tools{display:flex;align-items:center;gap:10px;max-width:680px}
+.search-tools .search{flex:1}
+.voice-field-btn{border:1px solid #dce8dc;border-radius:13px;background:#fff;color:var(--green);padding:11px 14px;font:800 12px Cairo;cursor:pointer;white-space:nowrap}
+.voice-field-btn.recording,.cook-voice-row .recording{background:#fff0f0;border-color:#e7a9a9;color:#b52f3a;animation:voicePulse 1s infinite}
+.kitchen-voice{margin:10px 0}
+.assistant-widget{position:fixed!important;right:22px!important;bottom:20px!important;z-index:100!important;display:block!important;width:62px!important;height:62px!important;pointer-events:none}
+.assistant-widget>*{pointer-events:auto}
+.assistant-launcher{position:absolute!important;right:0!important;bottom:0!important;z-index:2;width:62px;height:62px}
+.assistant-popover{position:absolute!important;right:0!important;bottom:76px!important;width:min(390px,calc(100vw - 28px));}
+.assistant-launcher:hover{transform:rotate(8deg) scale(1.04)}
+.cook-mode{padding:22px!important;border-radius:24px!important;background:linear-gradient(145deg,#153f34,#28634c)!important;color:#fff!important}
+.cook-mode-top,.cook-voice-row,.cook-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cook-mode-kicker{font-size:12px;font-weight:900;color:#d9f0df}
+.cook-small-btn,.cook-controls button{border:1px solid #ffffff55;border-radius:12px;padding:10px 14px;background:#ffffff16;color:#fff;font:800 12px Cairo;cursor:pointer}
+.cook-step-card{margin:18px 0;padding:24px;border-radius:19px;background:#fff;color:#19392e;min-height:160px;display:flex;flex-direction:column;justify-content:center}
+#cook-progress{font-size:11px;font-weight:900;color:#47805d}
+#cook-step-text{font-size:clamp(18px,2.6vw,25px);line-height:2;margin:12px 0}
+.cook-controls{display:flex;gap:9px;flex-wrap:wrap}
+.cook-controls button:disabled{opacity:.4;cursor:not-allowed}
+.cook-voice-row{margin-top:15px}
+.cook-voice-row span{font-size:11px;color:#e2eee5}
+.cook-tools{justify-content:flex-start;margin-top:16px;padding-top:15px;border-top:1px solid #ffffff30}
+.cook-tools label{display:flex;align-items:center;gap:8px;font-size:11px;color:#e7f0e8}
+.cook-tools input{width:90px;border:0;border-radius:9px;padding:9px}
+.cook-tools b{font-size:15px;color:#f5cb83;min-width:50px}
+.cook-tools .outline-btn,.cook-voice-row .outline-btn{background:#ffffff;color:#174535;border:0}
+.shopping-list{padding:10px 25px;line-height:2.3}
+.full-recipe-focus{outline:3px solid #e8b86f;outline-offset:6px;border-radius:18px}
+.english-ui{direction:ltr}
+.english-ui .topbar{direction:ltr}
+.english-ui .assistant-widget{right:22px!important;left:auto!important}
+.english-ui .settings-shortcut{direction:ltr}
+@keyframes voicePulse{50%{box-shadow:0 0 0 6px #e5a3a333}}
+.dark-theme .settings-shortcut,.dark-theme .voice-field-btn{background:#1a2a22;color:#d7e9dc;border-color:#3b5143}
+.dark-theme .cook-step-card{background:#f7faf5;color:#183b2d}
+@media(max-width:850px){.topbar{grid-template-columns:1fr auto;gap:8px}.brand{grid-column:1}.settings-shortcut{grid-column:2;grid-row:1}.nav{grid-column:1/-1;grid-row:2;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding-bottom:3px}.nav-favorites{order:99}.settings-shortcut b{display:none}.settings-shortcut span{width:34px;height:34px}}
+@media(max-width:600px){.assistant-widget{right:14px!important;bottom:14px!important}.assistant-popover{right:0!important;bottom:74px!important}.search-tools{width:100%}.voice-field-btn{padding:10px}.cook-mode{padding:15px!important}.cook-step-card{padding:17px;min-height:135px}.cook-tools{gap:8px}}
