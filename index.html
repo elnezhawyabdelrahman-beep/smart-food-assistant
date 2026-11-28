@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#173f35"><meta name="description" content="مساعد الطعام الذكي — وصفات ومطبخك ومساعدك اليومي.">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css">
+<link rel="manifest" href="/smart-food-assistant/manifest.webmanifest?v=3"><link rel="stylesheet" href="/smart-food-assistant/styles.css?v=3">
 <title>مساعد الطعام الذكي</title>
 </head>
 <body>
@@ -66,6 +66,6 @@
 
 <dialog id="favorites-dialog" class="favorites-dialog"><div class="dialog-head"><div><span class="eyebrow">قائمتك الخاصة</span><h2>الوصفات المفضلة <b id="dialog-fav-count">0</b></h2></div><button class="dialog-close" id="close-favorites" aria-label="إغلاق">×</button></div><div id="favorites-grid" class="recipe-grid"></div></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="./app.js" defer></script>
-<script>if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script>
+<script src="/smart-food-assistant/app.js?v=3" defer></script>
+<script>if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/smart-food-assistant/sw.js?v=3').catch(()=>{}));</script>
 </body></html>
