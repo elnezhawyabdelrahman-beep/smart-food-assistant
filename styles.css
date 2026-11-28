@@ -404,3 +404,33 @@ body .page-heading h1,body .section h2,body .recipe-info h3,body .detail-title h
 
 @media(max-width:760px){.mobile-drawer{visibility:hidden;pointer-events:none}body.mobile-menu-open .mobile-drawer{visibility:visible;pointer-events:auto}}
 @media(min-width:761px){.mobile-drawer{visibility:visible!important;pointer-events:auto!important}}
+
+
+/* v9 — visual category directory and practical recipe filters */
+.category-section,.recipe-library-section,.home-category-section{margin-top:30px}
+.category-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 26px}
+.category-card{display:flex;align-items:center;gap:12px;min-width:0;text-align:start;padding:14px 13px;border:1px solid var(--line);border-radius:17px;background:var(--surface,#fff);color:var(--ink);cursor:pointer;box-shadow:0 5px 18px #183b2808;transition:transform .22s,border-color .22s,box-shadow .22s}
+.category-card:hover,.category-card.active{transform:translateY(-2px);border-color:var(--green2);box-shadow:0 10px 24px #183b2812}
+.category-card.active{background:var(--surface-soft,#f1f6f0);outline:1px solid var(--green2)}
+.category-card-icon{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:13px;background:var(--surface-soft,#f1f6f0);font-size:23px}
+.category-card-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.category-card-copy b{font-size:12px;line-height:1.5;color:var(--ink)}
+.category-card-copy small{font-size:9px;line-height:1.5;color:var(--muted)}
+.category-card-count{font-size:9px;font-weight:800;color:var(--green2);white-space:nowrap;align-self:flex-end}
+.home-categories{grid-template-columns:repeat(4,minmax(0,1fr))}
+.home-category-card{padding:12px}
+.recipe-filter-panel{margin:18px 0 24px;padding:18px;border:1px solid var(--line);border-radius:19px;background:var(--surface,#fff);box-shadow:0 8px 24px #183b2808}
+.filter-panel-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px;color:var(--ink);font-size:13px}
+.filter-reset{border:0;background:transparent;color:var(--green2);font:800 11px Cairo;cursor:pointer;padding:7px}
+.recipe-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.recipe-filters label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.recipe-filters label span{font-size:10px;font-weight:800;color:var(--muted)}
+.recipe-filters select{width:100%;min-width:0;border:1px solid var(--line);border-radius:11px;padding:10px 9px;background:var(--surface-soft,#f5f7f3);color:var(--ink);font:600 10px Cairo;outline:none}
+.recipe-filters select:focus{border-color:var(--green2);box-shadow:0 0 0 3px color-mix(in srgb,var(--green2) 15%,transparent)}
+.dark-theme .category-card,.dark-theme .recipe-filter-panel{background:#202e46;border-color:#3a4961;color:#edf2fb}
+.dark-theme .category-card-copy b,.dark-theme .filter-panel-title{color:#edf2fb}
+.dark-theme .category-card-icon,.dark-theme .category-card.active{background:#293a55}
+.dark-theme .recipe-filters select{background:#1c2a40;color:#edf2fb;border-color:#3a4961}
+@media(max-width:1050px){.category-list,.home-categories{grid-template-columns:repeat(3,minmax(0,1fr))}.recipe-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.category-list,.home-categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.category-card{padding:11px 9px;gap:8px}.category-card-icon{width:36px;height:36px;flex-basis:36px;font-size:19px}.category-card-copy b{font-size:10px}.category-card-copy small{display:none}.category-card-count{font-size:8px}.recipe-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.recipe-filter-panel{padding:13px}.filter-panel-title{font-size:11px}}
+@media(max-width:360px){.category-list,.home-categories{grid-template-columns:1fr}.category-card-copy small{display:block}}
