@@ -302,3 +302,11 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),input:focus:not(:fo
 .dark-theme .note-card h3,.dark-theme .match-result-card h3,.dark-theme .assistant-match-card b{color:#c8e6d3}
 @media(max-width:850px){.topbar{grid-template-columns:1fr auto!important}.top-controls{grid-column:2;grid-row:1}.settings-shortcut{grid-column:2;grid-row:2}.nav{grid-column:1/-1;grid-row:3}.notes-layout{grid-template-columns:1fr}}
 @media(max-width:600px){.top-icon-btn{padding:7px 9px;min-height:39px;font-size:10px}.top-controls{gap:5px}.notes-toolbar{grid-template-columns:1fr}.match-result-card{grid-template-columns:54px 1fr}.match-result-emoji{width:54px;height:54px}}
+
+.related-recipe-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.related-recipe-links b{width:100%;font-size:12px;color:var(--accent)}
+.related-recipe-links button{border:1px solid var(--line);border-radius:11px;padding:8px 11px;background:var(--accent-soft);color:var(--accent);font:700 11px Cairo;cursor:pointer}
+.v7-discovery-links{margin-top:18px}
+.v7-discovery-links .source-links{display:flex;gap:9px;flex-wrap:wrap}
+.v7-discovery-links .source-links a{display:inline-flex;padding:9px 12px;border-radius:11px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:800;text-decoration:none}
+.v7-discovery-links .source-links a:hover,.related-recipe-links button:hover{filter:brightness(.96);transform:translateY(-1px)}
