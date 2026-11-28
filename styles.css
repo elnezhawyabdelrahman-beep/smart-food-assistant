@@ -48,3 +48,5 @@ body[data-font="larger"] .recipe-info p,body[data-font="larger"] .steps-list li,
 .reduce-motion *, .reduce-motion *:before,.reduce-motion *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 @media(max-width:850px){.settings-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.assistant-widget{right:13px;bottom:13px}.assistant-launcher{width:55px;height:55px}.assistant-popover{height:min(470px,calc(100dvh - 95px))}.servings-panel{align-items:flex-start;flex-direction:column}.serving-controls{width:100%}.settings-grid{grid-template-columns:1fr}.promo-item{flex-wrap:wrap}.promo-item small{width:100%;margin-right:37px}}
+
+.assistant-recipe-link{align-self:flex-start;margin:0 18px 12px;border:1px solid #c9ddce;background:#eef6ef;color:#245b43;border-radius:12px;padding:9px 13px;font:800 11px Cairo;cursor:pointer}.assistant-recipe-link:hover{background:#dcecdf}.dark-theme .assistant-recipe-link{background:#293d31;color:#c5e2d1;border-color:#45614e}
