@@ -478,7 +478,26 @@ $("recipe-page").addEventListener("click",e=>{
  if(e.target.id==="start-step-timer")startStepTimer();
 });
 /* Theme settings: a selectable palette and a redesigned charcoal-green dark mode. */
+function v7HexRgb(hex){
+ const raw=String(hex||"").replace("#","");
+ if(!/^[0-9a-f]{6}$/i.test(raw))return null;
+ return [0,2,4].map(i=>parseInt(raw.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));
+}
+function v7ContrastRatio(a,b){
+ const x=v7HexRgb(a),y=v7HexRgb(b);if(!x||!y)return 0;
+ const lum=c=>.2126*c[0]+.7152*c[1]+.0722*c[2];
+ const l1=lum(x),l2=lum(y);return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);
+}
+function v7EnsureReadableColors(){
+ const bg=settings.appBackground||"#ffffff";
+ const chosen=settings.mainTextColor||"#202b26";
+ if(v7ContrastRatio(bg,chosen)<4.5){
+  const dark="#17243b",light="#f4f5f7";
+  settings.mainTextColor=v7ContrastRatio(bg,dark)>=v7ContrastRatio(bg,light)?dark:light;
+ }
+}
 function applySettings(){
+ v7EnsureReadableColors();
  document.body.classList.toggle("dark-theme",!!settings.dark);
  document.body.classList.toggle("reduce-motion",!!settings.reduceMotion);
  document.body.dataset.font=settings.fontSize||"normal";
@@ -595,6 +614,7 @@ document.addEventListener("click",e=>{
  const swatch=e.target.closest(".color-swatch");if(!swatch)return;
  if(swatch.dataset.colorType==="background")settings.appBackground=swatch.dataset.color;
  if(swatch.dataset.colorType==="text")settings.mainTextColor=swatch.dataset.color;
+ v7EnsureReadableColors();
  saveSettings();toast(v7Text("Color updated","تم تحديث اللون"));
 });
 Object.assign(EN_TEXT,{
