@@ -434,3 +434,28 @@ body .page-heading h1,body .section h2,body .recipe-info h3,body .detail-title h
 @media(max-width:1050px){.category-list,.home-categories{grid-template-columns:repeat(3,minmax(0,1fr))}.recipe-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.category-list,.home-categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.category-card{padding:11px 9px;gap:8px}.category-card-icon{width:36px;height:36px;flex-basis:36px;font-size:19px}.category-card-copy b{font-size:10px}.category-card-copy small{display:none}.category-card-count{font-size:8px}.recipe-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.recipe-filter-panel{padding:13px}.filter-panel-title{font-size:11px}}
 @media(max-width:360px){.category-list,.home-categories{grid-template-columns:1fr}.category-card-copy small{display:block}}
+
+/* v10 — consistent contrast for user-selected colors and unified navy dark theme */
+body{color:var(--user-main-text,var(--ink))}
+body .page-heading h1,body .section h2,body .recipe-info h3,body .detail-title h1,
+body .content-panel h2,body .settings-card h2,body .setting-row b,body .field-label,
+body .note-card h3,body .match-result-card h3{color:var(--user-main-text,var(--green))}
+.dark-theme{
+ --green:#c9d8f2;--green2:#9db8e7;--ink:#edf2fb;--muted:#aab6cb;
+ --line:#3a4961;--surface:#202e46;--surface-soft:#293a55;
+ background:var(--user-app-bg,#17243b)!important;color:var(--user-main-text,#edf2fb)
+}
+.dark-theme .topbar,.dark-theme .settings-card,.dark-theme .recipe-card,
+.dark-theme .content-panel,.dark-theme .favorites-dialog,.dark-theme .assistant-popover,
+.dark-theme .search,.dark-theme .servings-panel{
+ background:color-mix(in srgb,var(--user-app-bg,#17243b) 82%,#263750 18%);
+ color:var(--user-main-text,#edf2fb);border-color:var(--line)
+}
+.dark-theme .tool-panel,.dark-theme .feature-banner,.dark-theme .recipe-detail-hero,
+.dark-theme .assistant-intro,.dark-theme .message.bot{
+ background:color-mix(in srgb,var(--user-app-bg,#17243b) 75%,#30435f 25%);
+ color:var(--user-main-text,#edf2fb)
+}
+.dark-theme .nav a,.dark-theme .nav-favorites,.dark-theme .recipe-info h3,
+.dark-theme .section h2,.dark-theme .detail-title h1,.dark-theme .content-panel h2,
+.dark-theme .settings-card h2,.dark-theme .setting-row b{color:var(--user-main-text,#edf2fb)}
