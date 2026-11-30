@@ -1,4 +1,4 @@
-const CACHE = "sfa-shell-v8";
+const CACHE = "sfa-shell-v9";
 const BASE = "/smart-food-assistant/";
 const ASSETS = [
   BASE,
