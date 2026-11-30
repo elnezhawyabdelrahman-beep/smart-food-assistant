@@ -489,7 +489,7 @@ function v7ContrastRatio(a,b){
  const l1=lum(x),l2=lum(y);return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);
 }
 function v7EnsureReadableColors(){
- const bg=settings.appBackground||"#ffffff";
+ const bg=settings.appBackground||(settings.dark?"#17243b":"#ffffff");
  const chosen=settings.mainTextColor||"#202b26";
  if(v7ContrastRatio(bg,chosen)<4.5){
   const dark="#17243b",light="#f4f5f7";
